@@ -1,0 +1,16 @@
+197 Tensoren, Schadenstabelle nach 0 s
+
+4.5 Bit, Budget 341.5 MB, 0.54 s pro Messung
+  additives Optimum: vorhergesagt 0.0935, gemessen 0.0919
+  zufall: Rangkorrelation 0.945, gemessen/vorhergesagt Median 1.04, KLD 0.3653 bis 0.7616, besser als Optimum: 0/50
+  nahe  : Rangkorrelation 0.915, gemessen/vorhergesagt Median 0.98, KLD 0.0907 bis 0.2017, besser als Optimum: 2/50
+
+3.5 Bit, Budget 267.0 MB, 0.53 s pro Messung
+  additives Optimum: vorhergesagt 0.3788, gemessen 0.3836
+  zufall: Rangkorrelation 0.893, gemessen/vorhergesagt Median 1.08, KLD 0.6775 bis 1.1415, besser als Optimum: 0/50
+  nahe  : Rangkorrelation 0.827, gemessen/vorhergesagt Median 1.01, KLD 0.3863 bis 0.6758, besser als Optimum: 0/50
+
+3.0 Bit, Budget 229.7 MB, 0.50 s pro Messung
+  additives Optimum: vorhergesagt 0.8053, gemessen 0.8604
+  zufall: Rangkorrelation 0.770, gemessen/vorhergesagt Median 1.12, KLD 1.1025 bis 1.3490, besser als Optimum: 0/50
+  nahe  : Rangkorrelation 0.771, gemessen/vorhergesagt Median 1.08, KLD 0.8593 bis 1.1850, besser als Optimum: 1/50

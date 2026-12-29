@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.egg-info/
+# groß oder reproduzierbar: scripts/ erzeugt alles neu
+third_party/
+modelle/
+daten/
+# eigene Texte nie versehentlich veröffentlichen
+privat/

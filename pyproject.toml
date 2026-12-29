@@ -1,0 +1,19 @@
+[project]
+name = "quantlabor"
+version = "0.1.0"
+description = "Bit-Verteilung pro Tensor für kleine LLMs, gesucht auf der gemessenen KL-Divergenz"
+requires-python = ">=3.12,<3.13"
+dependencies = ["torch", "transformers", "safetensors", "numpy", "scipy", "gguf", "huggingface-hub", "pyarrow"]
+
+[dependency-groups]
+dev = ["cmake", "ninja", "pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quantlabor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
