@@ -16,7 +16,7 @@ section.pan{background:var(--pan)}
 h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance}
 h1{font-size:clamp(32px,5vw,50px);margin-top:0;margin-bottom:12px}h2{font-size:clamp(25px,3.2vw,34px);margin-top:0;margin-bottom:12px}
 h3{font-size:16px;margin:0 0 6px}p{max-width:68ch;margin:0 0 14px}section>p{max-width:1160px}section>p>span{display:block;max-width:68ch}
-small,.mut{color:var(--mut);font-size:14px}
+a{color:inherit}small,.mut{color:var(--mut);font-size:14px}
 .scroll{overflow-x:auto}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
 #map{min-width:660px;display:grid;grid-template-columns:92px repeat(28,minmax(0,1fr));gap:2px;font-size:13px}
@@ -42,6 +42,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:right;
 summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
 </style></head><body>
 <section>
+<p><small><a href="index.html">English</a> · <a href="https://github.com/Mathis480/genetic-quant-lab">Code auf GitHub</a></small></p>
 <h1>Welcher Tensor bekommt wie viele Bits?</h1>
 <p>Qwen3-0.6B besteht aus 197 großen Zahlentabellen, den Tensoren. Jedes Feld hier ist einer davon. Die Ziffer sagt, wie grob er gespeichert wird: 0 ist winzig und ungenau, 9 groß und fast perfekt. Genau diese Karte ist unsere Lösung. Probier sie aus.</p>
 <label for="bud">Budget: <span id="budt"></span></label>
@@ -70,8 +71,8 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
 <p>Lies die Karte oben Feld für Feld ab, und du hast das Erbgut eines Kandidaten. Orange markiert ist das Feld, das du oben ausgewählt hast.</p>
 <code id="gen"></code></div><div>
 <p><b>Mutation:</b> Ein Tensor geht eine Stufe hoch, zufällige andere gehen runter, bis die Größe wieder passt.</p>
-<p><b>Kreuzung:</b> Kind nimmt ganze Schichten von Vater oder Mutter, denn benachbarte Tensoren arbeiten zusammen. Das ist noch nicht gebaut, hier beginnt deine GA.</p>
-<p><b>Reparatur:</b> Ist die Datei zu groß, wird dort gespart, wo ein Byte am wenigsten schadet.</p>
+<p><b>Kreuzung:</b> Kind nimmt ganze Schichten von Vater oder Mutter, denn benachbarte Tensoren arbeiten zusammen. Alternativ kommen ganze Tensorarten von einem Elternteil.</p>
+<p><b>Reparatur:</b> Ist die Datei zu groß, wird dort gespart, wo ein Byte am wenigsten schadet. Die GA repariert stattdessen zufällig oder löst eine kleine Auswahl von Genen exakt, damit nicht alle Kinder gleich aussehen.</p>
 <p>Das Embedding oben ist ein einziges Gen, enthält aber 26&nbsp;% aller Gewichte. Es zu verändern verschiebt das ganze Budget.</p></div></div>
 </section>
 
@@ -84,7 +85,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
 <li><h3>Laufen lassen</h3>Das ganze gemischte Modell liest einen festen Text.</li>
 <li><h3>Vergleichen</h3>Wie weit weichen seine Wort&shy;wahrschein&shy;lichkeiten vom Original ab?</li>
 <li class="wir"><h3>Auswählen</h3>Gute Kandidaten bleiben und liefern die nächsten Vorschläge.</li></ol>
-<p><span>Orange markiert ist, wo wir ansetzen. llama.cpp misst nur jeden Tensor einzeln und addiert. Die Suche misst dagegen das ganze gemischte Modell, Wechselwirkungen sind also enthalten. Eine Messung dauert rund eine halbe Sekunde.</span></p>
+<p><span>Orange markiert ist, was die Suche entscheidet. llama.cpp misst nur jeden Tensor einzeln und addiert. Die Suche misst dagegen das ganze gemischte Modell, Wechselwirkungen sind also enthalten. Eine Messung dauert rund eine Sekunde.</span></p>
 <div class="two"><div><h3>Eine echte Textstelle</h3><p id="bsp"></p><p>Die KL-Divergenz fasst diese Verschiebung in eine Zahl: 0 heißt identisch mit dem Original. Unsere Fitness ist ihr Mittel über viele solcher Stellen.</p></div><div id="wort"></div></div>
 </section>
 
@@ -97,7 +98,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
 
 <section class="pan">
 <h2>Unsloth klar geschlagen, llama.cpp nur knapp</h2>
-<p><span>Gleiche Gewichte, gleiche Dateigröße, gleiche Importance Matrix (die von Unsloth). Getestet auf ungesehenem Text aus Wikipedia, Chat, Code und Deutsch. Kürzer ist besser. „Wir“ ist bisher nur das rechnerische Optimum, noch keine GA.</span></p>
+<p><span>Gleiche Gewichte, gleiche Dateigröße, gleiche Importance Matrix (die von Unsloth). Getestet auf ungesehenem Text aus Wikipedia, Chat, Code und Deutsch. Kürzer ist besser. „Wir“ ist hier das rechnerische Optimum, noch ohne GA.</span></p>
 <div class="two" id="duell"></div>
 <details><summary>Alle Werte als Tabelle</summary><div class="scroll"><table id="tab"></table></div></details>
 </section>
@@ -107,7 +108,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
 <div class="two"><div><h3>Schon bekannt</h3><p>Bits als Rucksackproblem zu verteilen und evolutionär danach zu suchen, gibt es in der Forschung und in Werkzeugen. Auch llama.cpp schlägt Unsloths Rezepte hier von allein. Der Sieg über Unsloth ist also ein guter Einstieg, aber keine Entdeckung.</p></div>
 <div><h3>Warum Unsloth hier so schwach aussieht</h3><p>Deren Rezepte lassen das Embedding bei Q5_K oder Q6_K. Bei diesem kleinen Modell steckt darin ein Viertel aller Gewichte, das Budget fehlt dann überall sonst. Bei großen Modellen ist der Anteil viel kleiner, der Abstand dürfte dort schrumpfen.</p></div>
 <div><h3>Unser Stand</h3><p>Wir messen jeden Tensor in jedem Format auf gemischtem Text, statt aus einer Messung hochzurechnen, und lösen die Verteilung exakt. Das bringt rund 7 % gegenüber llama.cpp bei den drei größeren Dateien. Bei 302 MB liegt der Vorsprung noch nahe am Messrauschen, bei 269 MB ist es Gleichstand. llama.cpp maß dabei allerdings auf weniger Text.</p></div>
-<div><h3>Wo deine GA gewinnen kann</h3><p>Unter etwa 3,5 Bit, wo Addieren ungenau wird. Die Messlatte sind die orangen Balken im Duell. Wichtigste Falle: Die erste einfache Suche wurde auf ihrem Suchtext besser, auf neuem Text meist nicht. Der Suchtext muss größer sein oder wechseln.</p></div>
+<div><h3>Wo eine GA gewinnen kann</h3><p>Unter etwa 3,5 Bit, wo Addieren ungenau wird. Die Messlatte sind die orangen Balken im Duell. Wichtigste Falle: Die erste einfache Suche wurde auf ihrem Suchtext besser, auf neuem Text meist nicht. Der Suchtext muss größer sein oder wechseln.</p></div>
 <div><h3>Was die Zahlen nicht zeigen</h3><p>Ein einziges, sehr kleines Modell. Und weniger KL-Divergenz heißt näher am Original, nicht automatisch bessere Antworten. Das müsste ein Aufgabentest zeigen.</p></div></div>
 </section>
 <script>

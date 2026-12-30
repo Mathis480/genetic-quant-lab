@@ -1,4 +1,4 @@
-"""Sammelt alle Zahlen für anleitung/index.html aus den Ergebnissen und setzt sie in die Vorlage ein."""
+"""Sammelt alle Zahlen der Anleitung aus den Ergebnissen (braucht die GPU). Danach seiten_bauen.py."""
 import csv
 import json
 from pathlib import Path
@@ -70,7 +70,5 @@ daten = {
     "rezepte": rezepte, "gewichte": gewichte, "beispiel": beispiel, "punkte": punkte,
     "duelle": [{k: v for k, v in d.items() if k not in ("formate_unsloth", "gene")} for d in duell["duelle"]],
 }
-roh = json.dumps(daten, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-vorlage = Path("anleitung/vorlage.html").read_text(encoding="utf-8")
-Path("anleitung/index.html").write_text(vorlage.replace("/*DATEN*/null", roh), encoding="utf-8")
-print(len(roh), json.dumps(beispiel, ensure_ascii=False))
+Path("anleitung/daten.json").write_text(json.dumps(daten, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+print("anleitung/daten.json geschrieben, weiter mit anleitung/seiten_bauen.py")

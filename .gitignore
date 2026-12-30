@@ -7,3 +7,6 @@ modelle/
 daten/
 # eigene Texte nie versehentlich veröffentlichen
 privat/
+
+# Zwischenstände laufender Suchen
+*.tmp
