@@ -1,0 +1,97 @@
+{
+ "mit_cache": {
+  "cache": "auto",
+  "startprofil": "ja",
+  "ladezeit_s": 41,
+  "wiki": {
+   "lesen": 899.9,
+   "schreiben": 61.6,
+   "treffer": 73.6,
+   "token": 320
+  },
+  "deutsch": {
+   "lesen": 825.7,
+   "schreiben": 56.0,
+   "treffer": 73.8,
+   "token": 320
+  },
+  "code": {
+   "lesen": 904.8,
+   "schreiben": 59.5,
+   "treffer": 69.3,
+   "token": 320
+  },
+  "chat": {
+   "lesen": 752.1,
+   "schreiben": 62.5,
+   "treffer": 63.3,
+   "token": 320
+  },
+  "schreiben_mittel": 59.8,
+  "vram_mib": 11407
+ },
+ "cache_64": {
+  "cache": "64",
+  "startprofil": "ja",
+  "mtp": "ja",
+  "ladezeit_s": 25,
+  "wiki": {
+   "lesen": 999.0,
+   "schreiben": 46.4,
+   "treffer": 18.1,
+   "token": 320
+  },
+  "deutsch": {
+   "lesen": 955.2,
+   "schreiben": 39.5,
+   "treffer": 13.7,
+   "token": 320
+  },
+  "code": {
+   "lesen": 1010.2,
+   "schreiben": 42.6,
+   "treffer": 12.9,
+   "token": 320
+  },
+  "chat": {
+   "lesen": 921.5,
+   "schreiben": 48.0,
+   "treffer": 14.7,
+   "token": 320
+  },
+  "schreiben_mittel": 43.9,
+  "vram_mib": 8095
+ },
+ "cache_1400": {
+  "cache": "1400",
+  "startprofil": "ja",
+  "mtp": "ja",
+  "ladezeit_s": 29,
+  "wiki": {
+   "lesen": 914.3,
+   "schreiben": 55.8,
+   "treffer": 70.7,
+   "token": 320
+  },
+  "deutsch": {
+   "lesen": 876.1,
+   "schreiben": 53.7,
+   "treffer": 68.4,
+   "token": 320
+  },
+  "code": {
+   "lesen": 939.0,
+   "schreiben": 53.7,
+   "treffer": 60.3,
+   "token": 320
+  },
+  "chat": {
+   "lesen": 846.9,
+   "schreiben": 61.8,
+   "treffer": 65.7,
+   "token": 320
+  },
+  "schreiben_mittel": 56.1,
+  "vram_mib": 9087
+ }
+}

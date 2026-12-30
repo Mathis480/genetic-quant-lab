@@ -149,6 +149,19 @@ Choosing by usage clearly beats choosing at random, but plain 3 bit at the same 
 the recorded expert choices puts the mix at about the same speed as Q3_K_M. So we did not build it into the engine.
 Not tested: files made with an importance matrix, and other pairs of formats.
 
+### Expert cache on a large MoE
+
+Qwen4-35B-A3B (Balanced v3) in Strata, 262k context setup, same RTX 3060. One run per setting, 320 tokens on each of four domains
+after a warm-up round. Strata needs the cache for its multi-token drafting, so "almost none" stands in for "off".
+
+| Experts cached (of 10240) | Hit rate | Generation (tokens/s) | VRAM in use |
+|---|---|---|---|
+| 64 (almost none) | 13 to 18 % | 43.9 | 8.1 GB |
+| 1400 | 60 to 71 % | 56.1 | 9.1 GB |
+| 2802 (automatic) | 63 to 74 % | 59.8 | 11.4 GB |
+
+The full cache gives 1.36x. Half of it already gives 1.28x.
+
 ### Speed: smaller is not always faster
 
 Qwen3-0.6B with one format everywhere, Ryzen 5 7600X, 4 threads, `llama-bench`, measured next to a running GPU job:
