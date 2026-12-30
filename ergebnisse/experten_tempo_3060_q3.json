@@ -1,0 +1,88 @@
+{
+ "alles_cpu": {
+  "args": [
+   "-cmoe"
+  ],
+  "wiki": 106.2,
+  "lesen": [
+   1608,
+   2173,
+   2334,
+   1538
+  ],
+  "deutsch": 105.7,
+  "code": 105.5,
+  "chat": 105.9,
+  "mittel": 105.8,
+  "vram_mib": 803
+ },
+ "cache_25_cpu50": {
+  "args": [
+   "-cmoe",
+   "-lm",
+   "none",
+   "--moe-cache-mib",
+   "930",
+   "--moe-cache-cpu-share",
+   "0.5"
+  ],
+  "wiki": 143.7,
+  "lesen": [
+   2297,
+   2983,
+   3171,
+   2158
+  ],
+  "deutsch": 155.1,
+  "code": 190.8,
+  "chat": 143.7,
+  "mittel": 156.2,
+  "vram_mib": 1753
+ },
+ "cache_50_cpu0": {
+  "args": [
+   "-cmoe",
+   "-lm",
+   "none",
+   "--moe-cache-mib",
+   "1860",
+   "--moe-cache-cpu-share",
+   "0"
+  ],
+  "wiki": 205.5,
+  "lesen": [
+   2836,
+   3588,
+   3834,
+   2663
+  ],
+  "deutsch": 214.7,
+  "code": 247.0,
+  "chat": 193.8,
+  "mittel": 213.5,
+  "vram_mib": 2671
+ },
+ "cache_50_cpu50": {
+  "args": [
+   "-cmoe",
+   "-lm",
+   "none",
+   "--moe-cache-mib",
+   "1860",
+   "--moe-cache-cpu-share",
+   "0.5"
+  ],
+  "wiki": 208.6,
+  "lesen": [
+   2779,
+   3543,
+   3765,
+   2627
+  ],
+  "deutsch": 216.9,
+  "code": 241.3,
+  "chat": 205.1,
+  "mittel": 217.1,
+  "vram_mib": 2675
+ }
+}

@@ -119,6 +119,36 @@ experts fits there. Layer-wise offloading gives a hit rate equal to that share:
 Experts specialize by domain. A fixed choice helps only if it fits the actual use. These are hit rates, not speeds: a real
 cache also has to move experts over PCIe.
 
+### Expert cache: measured speed
+
+llama.cpp already has an expert cache (`--moe-cache-mib`). OLMoE-1B-7B on an RTX 3060 and Ryzen 5 7600X, generation in
+tokens/s, harmonic mean over four domains, 256 tokens each, second pass, one run per setting. The "25 %" and "50 %" budgets
+are 930 and 1860 MiB for experts. Everything on the GPU: 311 (Q4_K_M).
+
+| | Experts on CPU | 25 % | 50 % |
+|---|---|---|---|
+| Q4_K_M, whole layers on the GPU | 88 | 109 | 140 |
+| Q4_K_M, cache, CPU computes half of the misses | | 127 | 176 |
+| Q3_K_M, same cache | 106 | 156 | 217 |
+| Q2_K, same cache | 132 | 210 | 285 |
+
+At the same quality and memory the cache gives 1.17x to 1.26x over whole layers, far below what the hit rates suggested.
+
+**Coarser formats for rarely used experts do not pay off here.** KL on 24 unseen chunks, only the experts are replaced:
+
+| Experts | Size | KL |
+|---|---|---|
+| Q4_K_M | 3720 MiB | 0.037 |
+| **Q3_K_M everywhere** | 2928 MiB | **0.098** |
+| Rarest half in Q2_K, rest Q4_K_M | 2972 MiB | 0.122 |
+| Random half in Q2_K | 2972 MiB | 0.175 |
+| Most used half in Q2_K | 2972 MiB | 0.242 |
+| Q2_K everywhere | 2224 MiB | 0.303 |
+
+Choosing by usage clearly beats choosing at random, but plain 3 bit at the same size is better (by 0.024 ± 0.006). A replay of
+the recorded expert choices puts the mix at about the same speed as Q3_K_M. So we did not build it into the engine.
+Not tested: files made with an importance matrix, and other pairs of formats.
+
 ### Speed: smaller is not always faster
 
 Qwen3-0.6B with one format everywhere, Ryzen 5 7600X, 4 threads, `llama-bench`, measured next to a running GPU job:
