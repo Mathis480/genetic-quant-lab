@@ -1,0 +1,32 @@
+{
+ "modell": "qwen4-35b-a3b-balanced",
+ "wiki": {
+  "lesen": 656.5,
+  "schreiben": 91.4,
+  "treffer": 61.8,
+  "token": 320,
+  "probe": "The user wants me to continue this text extensively. The text is a Wikipedia-style article, apparently from a dataset (WikiText-103 style with tokenization arti"
+ },
+ "deutsch": {
+  "lesen": 668.1,
+  "schreiben": 78.7,
+  "treffer": 64.2,
+  "token": 320,
+  "probe": "The user wants me to continue this text in detail. It's a German news article about EU packaging waste regulation (PPWR), beer vs wine, Brewers of Europe, wine "
+ },
+ "code": {
+  "lesen": 658.7,
+  "schreiben": 90.8,
+  "treffer": 59.2,
+  "token": 320,
+  "probe": "The user wants me to continue this text extensively. The text is a collection of Python functions (looks like GeeksforGeeks-style problem solutions). The last f"
+ },
+ "chat": {
+  "lesen": 652.7,
+  "schreiben": 100.9,
+  "treffer": 73.3,
+  "token": 320,
+  "probe": "The user wants me to continue this letter to the editor, written as if from a dog, thanking the editor for highlighting the topic and rewriting all the main fac"
+ },
+ "schreiben_mittel": 89.7
+}

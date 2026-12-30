@@ -162,6 +162,16 @@ after a warm-up round. Strata needs the cache for its multi-token drafting, so "
 
 The full cache gives 1.36x. Half of it already gives 1.28x.
 
+Same model with 128k context on two machines (Strata's own settings for each card, same texts):
+
+| | RTX 3060 12 GB, Ryzen 5 7600X, Linux | RX 7800 XT 16 GB, Ryzen 7 7700X, Windows |
+|---|---|---|
+| Generation (tokens/s) | 71.0 (one run) | 89.7 and 95.8 (two runs) |
+| Reading prompts of 700 to 960 tokens (tokens/s) | 794 to 964 | 653 to 669 (first run) |
+| Experts cached | 2865 | 3701 (first run) |
+
+Engine versions differ (0.1.94 and 0.1.99), so part of the gap may come from the software.
+
 ### Speed: smaller is not always faster
 
 Qwen3-0.6B with one format everywhere, Ryzen 5 7600X, 4 threads, `llama-bench`, measured next to a running GPU job:

@@ -93,5 +93,37 @@
   },
   "schreiben_mittel": 56.1,
   "vram_mib": 9087
+ },
+ "rtx3060_128k": {
+  "cache": "auto",
+  "startprofil": "ja",
+  "mtp": "ja",
+  "ladezeit_s": 23,
+  "wiki": {
+   "lesen": 928.2,
+   "schreiben": 74.2,
+   "treffer": 73.3,
+   "token": 320
+  },
+  "deutsch": {
+   "lesen": 873.6,
+   "schreiben": 65.6,
+   "treffer": 70.3,
+   "token": 320
+  },
+  "code": {
+   "lesen": 963.6,
+   "schreiben": 74.3,
+   "treffer": 65.3,
+   "token": 320
+  },
+  "chat": {
+   "lesen": 794.4,
+   "schreiben": 70.8,
+   "treffer": 61.1,
+   "token": 320
+  },
+  "schreiben_mittel": 71.0,
+  "vram_mib": 11292
  }
 }
