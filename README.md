@@ -156,9 +156,9 @@ after a warm-up round. Strata needs the cache for its multi-token drafting, so "
 
 | Experts cached (of 10240) | Hit rate | Generation (tokens/s) | VRAM in use |
 |---|---|---|---|
-| 64 (almost none) | 13 to 18 % | 43.9 | 8.1 GB |
-| 1400 | 60 to 71 % | 56.1 | 9.1 GB |
-| 2802 (automatic) | 63 to 74 % | 59.8 | 11.4 GB |
+| 64 (almost none) | 13 to 18 % | 43.9 | 8095 MiB |
+| 1400 | 60 to 71 % | 56.1 | 9087 MiB |
+| 2802 (automatic) | 63 to 74 % | 59.8 | 11407 MiB |
 
 The full cache gives 1.36x. Half of it already gives 1.28x.
 
