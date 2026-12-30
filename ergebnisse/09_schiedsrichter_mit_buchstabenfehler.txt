@@ -1,0 +1,46 @@
+Original richtig: ARC-Easy 53.6%, Belebele deutsch 39.8%
+Additives Optimum: KL 0.7193, KL schlechteste 5 % 3.1476, Kipppunkte 0.1192, Top-1 anders 0.4030, Totalvariation 0.3611, Hellinger 0.3486 | ARC-Easy 41.4% richtig, Belebele deutsch 27.7% richtig | Antwort wie Original 64.2% | 1.7 gleiche Token
+llama.cpp
+   Text:     KL +18.7% ± 0.8%, KL schlechteste 5 % +11.0% ± 1.2%, Kipppunkte +12.4% ± 1.4%, Top-1 anders +5.5% ± 0.7%, Totalvariation +9.6% ± 0.4%, Hellinger +9.4% ± 0.4%
+   KL:       wiki +23.7%, chat +18.5%, code +15.1%, deutsch +16.9%
+   Aufgaben: ARC-Easy 38.6% (-2.8% ± 1.6%), Belebele deutsch 25.0% (-2.7% ± 1.3%) | wie Original -9.6% ± 1.2% | gleiche Token -0.4 ± 0.3
+ga/lokal_3.0_s1_n1200
+   Text:     KL -4.9% ± 0.5%, KL schlechteste 5 % -3.0% ± 1.1%, Kipppunkte -6.4% ± 1.1%, Top-1 anders -3.4% ± 0.5%, Totalvariation -3.6% ± 0.3%, Hellinger -3.5% ± 0.2%
+   KL:       wiki -5.8%, chat -3.7%, code -5.7%, deutsch -4.8%
+   Aufgaben: ARC-Easy 36.2% (-5.2% ± 1.3%), Belebele deutsch 27.7% (+0.0% ± 1.4%) | wie Original -1.7% ± 1.1% | gleiche Token +0.0 ± 0.3
+ga/lokal_3.0_s2_n1200
+   Text:     KL -2.2% ± 0.5%, KL schlechteste 5 % +1.4% ± 1.2%, Kipppunkte -4.2% ± 1.2%, Top-1 anders -3.1% ± 0.5%, Totalvariation -2.8% ± 0.3%, Hellinger -2.4% ± 0.3%
+   KL:       wiki -3.0%, chat -0.0%, code -2.2%, deutsch -3.2%
+   Aufgaben: ARC-Easy 29.0% (-12.4% ± 1.3%), Belebele deutsch 26.6% (-1.1% ± 1.1%) | wie Original -1.8% ± 1.0% | gleiche Token +0.4 ± 0.3
+ga/hybrid_3.0_s1_n1200
+   Text:     KL -3.0% ± 0.5%, KL schlechteste 5 % +0.0% ± 1.0%, Kipppunkte -5.0% ± 1.1%, Top-1 anders -2.6% ± 0.5%, Totalvariation -2.8% ± 0.2%, Hellinger -2.7% ± 0.2%
+   KL:       wiki -2.8%, chat -2.9%, code -4.8%, deutsch -2.6%
+   Aufgaben: ARC-Easy 42.2% (+0.8% ± 1.3%), Belebele deutsch 26.7% (-1.0% ± 1.0%) | wie Original -2.1% ± 0.9% | gleiche Token +0.2 ± 0.2
+ga/hybrid_3.0_s2_n1200
+   Text:     KL -1.5% ± 0.5%, KL schlechteste 5 % +0.1% ± 1.0%, Kipppunkte -1.3% ± 1.1%, Top-1 anders -1.6% ± 0.5%, Totalvariation -2.3% ± 0.3%, Hellinger -2.2% ± 0.2%
+   KL:       wiki -2.3%, chat -1.4%, code -2.9%, deutsch -0.6%
+   Aufgaben: ARC-Easy 43.1% (+1.7% ± 1.4%), Belebele deutsch 28.2% (+0.6% ± 1.6%) | wie Original -6.6% ± 1.2% | gleiche Token -0.1 ± 0.3
+wechsel/hybrid_3.0_s1
+   Text:     KL -0.4% ± 0.3%, KL schlechteste 5 % -1.4% ± 0.8%, Kipppunkte -1.1% ± 0.9%, Top-1 anders -0.4% ± 0.4%, Totalvariation -0.1% ± 0.2%, Hellinger -0.1% ± 0.2%
+   KL:       wiki -0.4%, chat +0.6%, code -1.7%, deutsch -0.7%
+   Aufgaben: ARC-Easy 37.2% (-4.2% ± 1.1%), Belebele deutsch 30.1% (+2.4% ± 1.1%) | wie Original -0.2% ± 0.9% | gleiche Token +0.3 ± 0.2
+wechsel/hybrid_3.0_s2
+   Text:     KL -0.6% ± 0.3%, KL schlechteste 5 % -2.1% ± 0.7%, Kipppunkte -1.9% ± 0.8%, Top-1 anders -0.1% ± 0.4%, Totalvariation -0.6% ± 0.2%, Hellinger -0.7% ± 0.2%
+   KL:       wiki -0.3%, chat -1.5%, code -2.7%, deutsch +0.6%
+   Aufgaben: ARC-Easy 43.8% (+2.4% ± 1.1%), Belebele deutsch 28.0% (+0.3% ± 1.1%) | wie Original -2.2% ± 0.9% | gleiche Token +0.1 ± 0.2
+wechsel/lexicase_3.0_s1
+   Text:     KL -1.3% ± 0.5%, KL schlechteste 5 % -2.7% ± 1.0%, Kipppunkte -2.9% ± 1.0%, Top-1 anders -1.2% ± 0.4%, Totalvariation -0.4% ± 0.2%, Hellinger -0.3% ± 0.2%
+   KL:       wiki +1.9%, chat -1.3%, code -3.2%, deutsch -2.8%
+   Aufgaben: ARC-Easy 44.4% (+3.0% ± 1.3%), Belebele deutsch 30.2% (+2.6% ± 1.3%) | wie Original -4.5% ± 1.0% | gleiche Token +0.0 ± 0.3
+wechsel/lexicase_3.0_s2
+   Text:     KL -1.5% ± 0.4%, KL schlechteste 5 % -1.0% ± 0.8%, Kipppunkte -2.1% ± 1.0%, Top-1 anders -0.9% ± 0.4%, Totalvariation -1.6% ± 0.2%, Hellinger -1.7% ± 0.2%
+   KL:       wiki -2.0%, chat -1.0%, code -0.6%, deutsch -1.9%
+   Aufgaben: ARC-Easy 47.5% (+6.1% ± 1.3%), Belebele deutsch 31.3% (+3.7% ± 1.3%) | wie Original -0.4% ± 1.0% | gleiche Token +0.4 ± 0.2
+wechsel/lokal_3.0_s1
+   Text:     KL +7.1% ± 0.7%, KL schlechteste 5 % +8.8% ± 1.4%, Kipppunkte +2.9% ± 1.3%, Top-1 anders +1.0% ± 0.6%, Totalvariation +0.4% ± 0.3%, Hellinger +0.5% ± 0.3%
+   KL:       wiki +3.9%, chat +6.8%, code +2.5%, deutsch +10.9%
+   Aufgaben: ARC-Easy 46.9% (+5.5% ± 1.4%), Belebele deutsch 32.9% (+5.2% ± 1.6%) | wie Original -4.4% ± 1.3% | gleiche Token -0.1 ± 0.3
+wechsel/lokal_3.0_s2
+   Text:     KL +9.5% ± 0.7%, KL schlechteste 5 % +11.3% ± 1.3%, Kipppunkte +4.8% ± 1.2%, Top-1 anders +2.1% ± 0.5%, Totalvariation +2.9% ± 0.3%, Hellinger +3.1% ± 0.3%
+   KL:       wiki +8.2%, chat +8.9%, code +7.7%, deutsch +11.4%
+   Aufgaben: ARC-Easy 41.0% (-0.4% ± 1.3%), Belebele deutsch 26.8% (-0.9% ± 1.2%) | wie Original -4.3% ± 1.0% | gleiche Token +0.3 ± 0.4

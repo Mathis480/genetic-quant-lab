@@ -1,6 +1,7 @@
 """Neutraler Vergleich: ungesehener Text mit allen Maßen, Aufgaben und freies Schreiben.
 
-Nichts davon steuert eine Suche. Unterschiede sind gepaart gegen das additive Optimum.
+Bei starker Quantisierung kreuzt das Modell bevorzugt einen bestimmten Buchstaben an. Deshalb steht jede
+Antwort einmal bei A, B, C und D, und gezählt wird die im Mittel wahrscheinlichste. Nichts davon steuert eine Suche. Unterschiede sind gepaart gegen das additive Optimum.
 """
 import argparse
 import json
@@ -19,6 +20,7 @@ p = argparse.ArgumentParser()
 p.add_argument("--je", type=int, default=48, help="Textstücke je Bereich")
 p.add_argument("--fragen", type=int, default=None, help="nur jede n-te Frage, zum Ausprobieren")
 p.add_argument("--nur", type=int, default=None, help="nur die ersten n Lösungen, zum Ausprobieren")
+p.add_argument("--dateien", nargs="+", default=None, help="statt der Suchlösungen fertige GGUF-Dateien prüfen")
 a = p.parse_args()
 
 BPW, NEU = 3.0, 64
@@ -28,7 +30,7 @@ start = b.additives_optimum(schaden, bank, bank.budget(BPW))
 messer = Mehrmesser(bank, mix("end", a.je), batch=8)
 modell, tok = messer.modell, AutoTokenizer.from_pretrained("modelle/original")
 aufgaben = json.loads(Path("daten/aufgaben.json").read_text())
-fragen, auftraege = aufgaben["fragen"][::a.fragen], aufgaben["auftraege"][::a.fragen]
+fragen, auftraege = aufgaben["fragen"][::a.fragen or 2], aufgaben["auftraege"][::a.fragen]
 satz = np.array([f["satz"] for f in fragen])
 buchstaben = [tok.encode(c)[0] for c in "ABCD"]
 
@@ -37,19 +39,20 @@ def vorlage(text):
     return tok.apply_chat_template([{"role": "user", "content": text}], tokenize=False, add_generation_prompt=True, enable_thinking=False)
 
 
-def frage(f):
-    wahl = "\n".join(f"{c}. {t}" for c, t in zip("ABCD", f["wahl"]))
+def frage(f, dreh):
+    """Antwort i steht bei Buchstabe (i + dreh) % 4."""
+    wahl = "\n".join(f"{c}. {f['wahl'][(j - dreh) % 4]}" for j, c in enumerate("ABCD"))
     return tok.encode(vorlage(f'{f["frage"]}\n\n{wahl}\n\nAnswer with the letter only.'))
 
 
-ids = [frage(f) for f in fragen]
+ids = [frage(f, d) for f in fragen for d in range(4)]
 folge = np.argsort([len(i) for i in ids])
 
 
 @torch.inference_mode()
 def antworten() -> np.ndarray:
-    """Gewählter Buchstabe je Frage. Rechts aufgefüllt, das stört ein kausales Modell nicht."""
-    aus = np.zeros(len(ids), int)
+    """Gewählte Antwort je Frage. Rechts aufgefüllt, das stört ein kausales Modell nicht."""
+    aus = np.zeros((len(ids), 4))
     for s in range(0, len(folge), 16):
         teil = folge[s:s + 16]
         lang = torch.tensor([len(ids[i]) for i in teil], device="cuda")
@@ -58,8 +61,10 @@ def antworten() -> np.ndarray:
             t[j, :len(ids[i])] = torch.tensor(ids[i])
         with torch.autocast("cuda", torch.float16):
             h = modell.model(t, use_cache=False).last_hidden_state
-        aus[teil] = modell.lm_head(h[torch.arange(len(teil)), lang - 1].float())[:, buchstaben].argmax(-1).cpu().numpy()
-    return aus
+        aus[teil] = modell.lm_head(h[torch.arange(len(teil)), lang - 1].float())[:, buchstaben].log_softmax(-1).cpu().numpy()
+    aus = aus.reshape(-1, 4, 4)  # Frage, Drehung, Buchstabe
+    je_antwort = np.stack([[aus[:, d, (i + d) % 4] for d in range(4)] for i in range(4)])  # Antwort, Drehung, Frage
+    return je_antwort.mean(1).argmax(0)
 
 
 tok.padding_side = "left"
@@ -101,10 +106,12 @@ print("Additives Optimum:", ", ".join(f"{n} {v:.4f}" for n, v in zip(MASSE, null
 quellen = {"llama.cpp": None}
 for muster in ("ga/lokal_3.0_*_n1200", "ga/hybrid_3.0_*_n1200", "wechsel/*_3.0_*"):
     quellen |= {str(f.relative_to("ergebnisse").with_suffix("")): f for f in sorted(Path("ergebnisse").glob(muster + ".json"))}
+if a.dateien:
+    quellen = {Path(d).stem: Path(d) for d in a.dateien}
 roh = {"additives Optimum": null}
 for name, f in list(quellen.items())[:a.nur]:
-    if f is None:
-        messer.setze_gguf(lade_gguf(f"modelle/basis_unsloth/ziel_{BPW}.gguf"))
+    if f is None or f.suffix == ".gguf":
+        messer.setze_gguf(lade_gguf(f or f"modelle/basis_unsloth/ziel_{BPW}.gguf"))
     else:
         messer.setze([int(c) for c in json.loads(f.read_text())["gene"]])
     e = roh[name] = pruefe()
@@ -115,5 +122,5 @@ for name, f in list(quellen.items())[:a.nur]:
           "| wie Original {:+.1%} ± {:.1%}".format(*diff(e["wie_original"], null["wie_original"])),
           "| gleiche Token {:+.1f} ± {:.1f}".format(*diff(e["gleich"], null["gleich"])), flush=True)
 if a.nur is None and a.fragen is None:
-    np.savez_compressed("ergebnisse/schiedsrichter.npz", namen=np.array(list(roh)), bereiche=np.array(BEREICHE), satz=satz,
+    np.savez_compressed("ergebnisse/schiedsrichter_dateien.npz" if a.dateien else "ergebnisse/schiedsrichter.npz", namen=np.array(list(roh)), bereiche=np.array(BEREICHE), satz=satz,
                         **{k: np.stack([r[k] for r in roh.values()]).astype(np.float32) for k in null})

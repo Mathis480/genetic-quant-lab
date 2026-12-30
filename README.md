@@ -58,20 +58,40 @@ divergence against the start, ± is the standard error over 32 paired chunks of 
   (-0.1 % ± 0.7), so it depends on which layers are raised, or it is fitted to the shared search text.
 - llama.cpp at the same size is 19.7 % ± 2.3 worse than the additive optimum here. It measured on 3 chunks, we used 16.
 
-### Mixed fitness on changing text (in progress)
+### Mixed fitness on changing text
 
-The fitness now combines mean KL, KL of the worst 5 % of positions and flips (the original gives a token at least 50 %, the
-quantized model picks another one), each relative to the start, per domain, plus half the worst domain. Every round uses
-different text and re-measures all survivors. Change on 64 chunks set aside for the final pick, first results:
+The fitness combined mean KL, KL of the worst 5 % of positions and flips, per domain, on text that changes every round.
+KL on 192 unseen chunks against the additive optimum:
 
 | Search | Seed 1 | Seed 2 |
 |---|---|---|
-| Local search | +7.3 % (worse) | +9.6 % (worse) |
-| Hybrid | -0.3 % | running |
-| Hybrid with lexicase selection | -1.9 % | running |
+| Local search, fixed text | **-4.9 % ± 0.5** | -2.2 % ± 0.5 |
+| Hybrid, fixed text | -3.0 % ± 0.5 | -1.5 % ± 0.5 |
+| Staged selection after EvoPress, changing text | -2.4 % | not run |
+| Hybrid with lexicase selection, changing text | -1.3 % ± 0.5 | -1.5 % ± 0.4 |
+| Hybrid, changing text | -0.4 % ± 0.3 | -0.6 % ± 0.3 |
+| Local search, changing text | +7.1 % ± 0.7 | +9.5 % ± 0.7 |
 
-These chunks come from the search pool, so this is not a test on unseen text yet. Local search on *fixed* text (table above)
-may still be the best method. `09_schiedsrichter.py` will decide on unseen text.
+**None of this shows up in answers.** On 950 multiple-choice questions, twelve of these mixes, llama.cpp's included, are
+statistically hard to tell apart (differences of -3.4 to +1.6 points, ± 1.6), although their KL spans almost 25 %.
+
+### A mix per device: fast, but not good enough yet
+
+`12_geraete.py` solves "least damage within a size and a minimum speed" exactly, from a damage table (once per model) and
+a one-minute speed test (once per device). Real 230 MB files against llama.cpp's `--target-size`:
+
+| Mix | KL, unseen text | Generation, Ryzen 7600X / 7700X | Correct answers |
+|---|---|---|---|
+| llama.cpp | reference | 97 / 103 tokens/s | 52.0 % |
+| size only | -17.6 % ± 0.9 | 87 / 91 | 53.4 % (+1.4 ± 1.6) |
+| 1.3x target | -6.4 % ± 1.1 | 115 / 123 | **42.2 % (-9.8 ± 1.9)** |
+| 1.5x target | +1.0 % ± 1.1 | 134 / 144 | **38.8 % (-13.2 ± 2.0)** |
+
+- **Equal KL does not mean equal answers.** The fast mixes match llama.cpp on KL and clearly lose on questions. Average KL
+  on running text is not a sufficient fitness for this trade-off.
+- The best format depends on the device. On an RTX 3060 (CUDA), Q2_K generates 74 % faster than IQ3_XXS, on an RX 7800 XT
+  (Vulkan) both are equally fast. All mixes run at about the same speed on the RX 7800 XT.
+- Questions are asked in all four answer orders. Before that fix, 3-bit models mostly picked "A" and the scores were useless.
 
 ### Speed: smaller is not always faster
 
@@ -124,6 +144,9 @@ built for the CPU.
 | `08_wechsel.py` | Mixed fitness on changing text: local search, hybrid, lexicase |
 | `09_schiedsrichter.py` | All solutions on unseen text, questions and free writing |
 | `10_tempo_vorhersage.py` | Does generation time add up per tensor? |
+| `11_schaden_teil.py` | Damage table in parts, on several machines (checked: CUDA and ROCm agree within 0.8 %) |
+| `12_geraete.py` | Best mix for a size and a minimum speed, per device |
+| `13_echte_dateien.py`, `14_dateien_pruefen.py` | Build these mixes as GGUF and check them on unseen text |
 
 ## Rules for fair comparisons
 

@@ -53,3 +53,31 @@ def test_suche_verbessert_auch_ohne_rauschen_und_haelt_alles_ein(art):
     # Bei der lokalen Suche können Finalisten gleich sein, dann genügt eine Messung
     assert 8 * 24 < len(aufrufe) <= 8 * 24 + 3
     assert len({a for _, a in aufrufe}) == 9
+
+
+def test_gestufte_auslese_verbessert_trotz_rauschen():
+    rng, bank, s, budget = welt()
+    laut = np.random.default_rng(5).normal(0, 0.05, (4 * 32, len(bank.namen)))
+    menge = []
+
+    def wahr(x):
+        return b.summe(s, x) + 0.5 * np.abs(x[8:15] - x[15:22]).sum()
+
+    def miss(x, auswahl):
+        menge.append(len(auswahl))
+        assert bank.groesse(x) <= budget
+        f = wahr(x) * (1 + laut[auswahl] @ (x - start) / 10)
+        return np.stack([f, 2 * f, f + 1], 1)
+
+    start = b.additives_optimum(s, bank, budget)
+    basis = np.stack([wahr(start) * np.array([1, 2, 1]) + np.array([0, 0, 1])] * 128)
+    x, z, chronik = w.gestuft(rng, w.Texte(np.random.default_rng(1), 4, 32), miss, w.Mischung(basis, 4, fest=True), start, bank,
+                              budget, generationen=10, melde=lambda t: None)
+    assert wahr(x) < wahr(start) and z["treffer"] > 0
+    assert sum(menge) == z["stuecke"] == 10 * (32 * 4 + 8 * 16 + 2 * 64) and len(chronik) == 10
+
+
+def test_feste_mischung_vertraegt_nullen():
+    basis = np.array([[1, 1, 0], [1, 1, 2.], [1, 1, 1], [1, 1, 1]])
+    m = w.Mischung(basis, 2, fest=True)
+    assert np.isclose(m(np.ones((2, 3)), np.array([0, 2])), 1.5)

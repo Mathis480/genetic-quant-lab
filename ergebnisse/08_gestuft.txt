@@ -1,0 +1,15 @@
+Startpunkt je Bereich {'wiki': [0.697, 2.89, 0.098], 'chat': [0.704, 2.991, 0.117], 'code': [0.351, 2.121, 0.113], 'deutsch': [1.072, 4.158, 0.149]} ('KL', 'KL schlechteste 5 %', 'Kipppunkte')
+  Generation 5: 4 angenommen, Gewinne zusammen -1.1%, 1920 Stücke, 7 Gene anders
+  Generation 10: 5 angenommen, Gewinne zusammen -1.4%, 3840 Stücke, 9 Gene anders
+  Generation 15: 6 angenommen, Gewinne zusammen -1.9%, 5760 Stücke, 11 Gene anders
+  Generation 20: 6 angenommen, Gewinne zusammen -1.9%, 7680 Stücke, 11 Gene anders
+  Generation 25: 8 angenommen, Gewinne zusammen -2.8%, 9600 Stücke, 17 Gene anders
+  Generation 30: 10 angenommen, Gewinne zusammen -3.7%, 11520 Stücke, 20 Gene anders
+  Generation 35: 13 angenommen, Gewinne zusammen -4.7%, 13440 Stücke, 24 Gene anders
+  Generation 40: 15 angenommen, Gewinne zusammen -5.5%, 15360 Stücke, 27 Gene anders
+  Generation 45: 17 angenommen, Gewinne zusammen -6.1%, 17280 Stücke, 31 Gene anders
+  Generation 50: 18 angenommen, Gewinne zusammen -6.7%, 19200 Stücke, 31 Gene anders
+gestuft_3.0_s1: 1.5000 -> 1.4546 (-3.0% auf der Endauswahl), 31 Gene anders, {'stuecke': 19200, 'treffer': 18}, 23 min
+  Generation 5: 4 angenommen, Gewinne zusammen -1.0%, 1920 Stücke, 8 Gene anders
+  Generation 10: 6 angenommen, Gewinne zusammen -1.5%, 3840 Stücke, 12 Gene anders
+  Generation 15: 9 angenommen, Gewinne zusammen -2.6%, 5760 Stücke, 17 Gene anders

@@ -1,0 +1,10 @@
+Original richtig: ARC-Easy 78.0%, Belebele deutsch 53.3%
+Additives Optimum: KL 0.7278, KL schlechteste 5 % 3.1466, Kipppunkte 0.1267, Top-1 anders 0.4070, Totalvariation 0.3638, Hellinger 0.3509 | ARC-Easy 63.6% richtig, Belebele deutsch 39.1% richtig | Antwort wie Original 61.1% | 1.7 gleiche Token
+cpu130_altes_embedding
+   Text:     KL +38.4% ± 2.6%, KL schlechteste 5 % +31.7% ± 4.4%, Kipppunkte +25.5% ± 3.3%, Top-1 anders +14.4% ± 1.6%, Totalvariation +19.2% ± 0.9%, Hellinger +19.5% ± 0.8%
+   KL:       wiki +43.5%, chat +37.8%, code +43.5%, deutsch +33.8%
+   Aufgaben: ARC-Easy 52.8% (-10.8% ± 2.7%), Belebele deutsch 29.3% (-9.8% ± 2.9%) | wie Original -17.4% ± 2.0% | gleiche Token -0.4 ± 0.3
+groesse_neues_embedding
+   Text:     KL -27.6% ± 2.3%, KL schlechteste 5 % -20.2% ± 2.4%, Kipppunkte -24.7% ± 2.7%, Top-1 anders -18.4% ± 1.8%, Totalvariation -14.7% ± 1.2%, Hellinger -14.0% ± 1.1%
+   KL:       wiki -26.3%, chat -32.9%, code -20.5%, deutsch -27.3%
+   Aufgaben: ARC-Easy 66.4% (+2.8% ± 1.8%), Belebele deutsch 43.8% (+4.7% ± 2.2%) | wie Original +2.0% ± 1.5% | gleiche Token +0.6 ± 0.3

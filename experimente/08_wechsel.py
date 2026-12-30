@@ -1,8 +1,8 @@
-"""Gemischte Fitness auf wechselndem Text: lokale Suche gegen Hybrid gegen Hybrid mit Lexicase-Auslese.
+"""Gemischte Fitness auf wechselndem Text: lokale Suche, Hybrid, Hybrid mit Lexicase-Auslese, gestufte Auslese.
 
   uv run python experimente/08_wechsel.py lokal hybrid lexicase --seed 1 2
 
-Gleiche Zahl Messungen (20 Runden zu 60 plus Endauswahl), gleicher Startwert heißt gleiche Textfolge.
+Gleich viel Text insgesamt (20 Runden zu 60 Messungen plus Endauswahl, gestuft 50 Generationen zu 24), gleicher Startwert heißt gleiche Textfolge.
 """
 import argparse
 import json
@@ -18,7 +18,7 @@ from quantlabor.bank import ZEHN, Bank
 from quantlabor.messung import MASSE, SUCHMASSE, Mehrmesser
 
 p = argparse.ArgumentParser()
-p.add_argument("verfahren", nargs="+", choices=["lokal", "hybrid", "lexicase"])
+p.add_argument("verfahren", nargs="+", choices=["lokal", "hybrid", "lexicase", "gestuft"])
 p.add_argument("--bpw", type=float, default=3.0)
 p.add_argument("--runden", type=int, default=20)
 p.add_argument("--vorrat", type=int, default=48, help="Textstücke je Bereich")
@@ -46,9 +46,15 @@ def miss(x, auswahl):
 for seed in a.seed:
     for v in a.verfahren:
         t = time.time()
-        x, f, zaehler, chronik = w.suche(np.random.default_rng(seed), w.Texte(np.random.default_rng(1000 + seed), 4, a.vorrat), miss,
-                                         w.Mischung(basis, 4, a.lam), start, schaden, bank, ziel, v, runden=a.runden,
-                                         melde=lambda s: print(s, flush=True))
+        rng, texte = np.random.default_rng(seed), w.Texte(np.random.default_rng(1000 + seed), 4, a.vorrat)
+        if v == "gestuft":
+            x, zaehler, chronik = w.gestuft(rng, texte, miss, w.Mischung(basis, 4, a.lam, fest=True), start, bank, ziel,
+                                            generationen=a.runden * 5 // 2, melde=lambda s: print(s, flush=True))
+            auswahl = texte.zieh(16)
+            f = w.Mischung(basis, 4, a.lam)(miss(x, auswahl), auswahl)
+        else:
+            x, f, zaehler, chronik = w.suche(rng, texte, miss, w.Mischung(basis, 4, a.lam), start, schaden, bank, ziel, v,
+                                             runden=a.runden, melde=lambda s: print(s, flush=True))
         sek, name = time.time() - t, f"{v}_{a.bpw}_s{seed}"
         Path(a.ordner, f"{name}.json").write_text(json.dumps(
             {"verfahren": v, "bpw": a.bpw, "seed": seed, "lam": a.lam, "start": 1 + a.lam, "ende": f, "gene": "".join(map(str, x)),

@@ -20,8 +20,16 @@ class Mischung:
     Der Startpunkt selbst hat also immer den Wert 1 + lam.
     """
 
-    def __init__(self, basis, bereiche: int, lam: float = 0.5):
+    def __init__(self, basis, bereiche: int, lam: float = 0.5, fest: bool = False):
+        """fest: durch das Bereichsmittel über den ganzen Vorrat teilen statt durch den Wert auf demselben Text.
+
+        Nötig bei sehr wenig Text: Dort kann der Startpunkt null Kipppunkte haben. Werte sind dann nur
+        zwischen Lösungen auf demselben Text vergleichbar.
+        """
         self.basis, self.bereiche, self.lam = np.asarray(basis), bereiche, lam
+        if fest:
+            m = self.basis.reshape(bereiche, -1, self.basis.shape[1])
+            self.basis = np.broadcast_to(m.mean(1, keepdims=True), m.shape).reshape(self.basis.shape)
 
     def je_bereich(self, masse, auswahl) -> np.ndarray:
         def mittel(m):
@@ -184,3 +192,35 @@ def suche(rng, texte, miss, mischung, start, schaden, bank, budget, verfahren, r
     f, i = min(finale)
     zaehler["messungen"] = gemessen + endtexte * len(finale)
     return letzte[i], f, zaehler, chronik
+
+
+def gestuft(rng, texte, miss, mischung, start, bank, budget, generationen=50, stufen=((32, 1), (8, 4), (1, 16)), melde=print):
+    """Ein Elternteil, viele Kinder, Auslese in Stufen auf immer mehr Text (nach EvoPress, arXiv 2410.14649).
+
+    stufen: (Zahl der Kandidaten, Stücke je Bereich). In der letzten Stufe tritt das Elternteil auf frischem
+    Text mit an und bleibt, wenn es nicht geschlagen wird. mischung braucht fest=True.
+    """
+    eltern, zaehler, chronik = np.array(start), Counter(), []
+    for n in range(generationen):
+        kinder = {}
+        while len(kinder) < stufen[0][0]:
+            y = b.tausche(rng, eltern, bank, budget)
+            kinder[Runde.s(y)] = y
+        kinder = list(kinder.values())
+        for i, (_, je) in enumerate(stufen):
+            r, letzte = Runde(miss, mischung, texte.zieh(je)), i == len(stufen) - 1
+            kinder.sort(key=r.wert)
+            alt = r.wert(eltern) if letzte else None
+            zaehler["stuecke"] += len(r.bekannt) * len(r.auswahl)
+            if not letzte:
+                kinder = kinder[:stufen[i + 1][0]]
+        gewinn = r.wert(kinder[0]) / alt - 1
+        if gewinn < 0:
+            eltern = kinder[0]
+            zaehler["treffer"] += 1
+        chronik.append({"generation": n + 1, "stuecke": zaehler["stuecke"], "gewinn": gewinn, "angenommen": bool(gewinn < 0)})
+        if (n + 1) % 5 == 0:
+            summe = np.prod([1 + c["gewinn"] for c in chronik if c["angenommen"]]) - 1
+            melde(f"  Generation {n + 1}: {zaehler['treffer']} angenommen, Gewinne zusammen {summe:+.1%}, "
+                  f"{zaehler['stuecke']} Stücke, {(eltern != start).sum()} Gene anders")
+    return eltern, zaehler, chronik
