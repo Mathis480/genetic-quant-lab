@@ -15,7 +15,7 @@ git -C third_party/llama.cpp checkout -q FETCH_HEAD
 uv run cmake -S third_party/llama.cpp -B third_party/llama.cpp/build -G Ninja \
   -DCMAKE_MAKE_PROGRAM="$PWD/.venv/bin/ninja" -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF
 uv run cmake --build third_party/llama.cpp/build -j 10 \
-  --target llama-quantize llama-imatrix llama-perplexity
+  --target llama-quantize llama-imatrix llama-perplexity llama-bench
 
 uv run hf download Qwen/Qwen3-0.6B --local-dir modelle/original
 uv run hf download unsloth/Qwen3-0.6B-GGUF Qwen3-0.6B-BF16.gguf imatrix_unsloth.dat \

@@ -73,6 +73,23 @@ different text and re-measures all survivors. Change on 64 chunks set aside for 
 These chunks come from the search pool, so this is not a test on unseen text yet. Local search on *fixed* text (table above)
 may still be the best method. `09_schiedsrichter.py` will decide on unseen text.
 
+### Speed: smaller is not always faster
+
+Qwen3-0.6B with one format everywhere, Ryzen 5 7600X, 4 threads, `llama-bench`, measured next to a running GPU job:
+
+| Format | Size | Generation (tokens/s) |
+|---|---|---|
+| Q2_K | 196 MB | 189 |
+| Q3_K | 256 MB | 144 |
+| IQ3_S | 256 MB | 70 |
+| IQ4_XS | 317 MB | 126 |
+| Q4_K | 336 MB | 128 |
+
+- Q3_K and IQ3_S have the same size, but Q3_K generates twice as fast. Below 4 bits our search has only used IQ formats so far.
+- Generation time adds up per tensor: five mixed models were predicted within 2 to 9 % from the uniform ones. Prompt speed was not.
+- `--repack 0` raises prompt speed from 508 to 1000 tokens/s (Q2_K) and from 733 to 1099 (Q4_K everywhere) on this machine.
+  Q4_K_M, Q3_K and Q8_0 do not change. The cause is not yet known.
+
 ### Do errors add up?
 
 Mostly. Near the additive optimum, the rank correlation between predicted and measured KL is 0.92 at 4.5 bits per
@@ -106,6 +123,7 @@ built for the CPU.
 | `07_muster.py` | Do the solutions share a pattern beyond chance? |
 | `08_wechsel.py` | Mixed fitness on changing text: local search, hybrid, lexicase |
 | `09_schiedsrichter.py` | All solutions on unseen text, questions and free writing |
+| `10_tempo_vorhersage.py` | Does generation time add up per tensor? |
 
 ## Rules for fair comparisons
 
