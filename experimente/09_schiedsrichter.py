@@ -21,6 +21,7 @@ p.add_argument("--je", type=int, default=48, help="Textstücke je Bereich")
 p.add_argument("--fragen", type=int, default=None, help="nur jede n-te Frage, zum Ausprobieren")
 p.add_argument("--nur", type=int, default=None, help="nur die ersten n Lösungen, zum Ausprobieren")
 p.add_argument("--dateien", nargs="+", default=None, help="statt der Suchlösungen fertige GGUF-Dateien prüfen")
+p.add_argument("--ziel", default=None, help="Rohwerte hierhin speichern, auch bei anderer Fragenzahl")
 a = p.parse_args()
 
 BPW, NEU = 3.0, 64
@@ -121,6 +122,6 @@ for name, f in list(quellen.items())[:a.nur]:
     print("   Aufgaben:", ", ".join("{} {:.1%} ({:+.1%} ± {:.1%})".format(s, e["richtig"][satz == s].mean(), *diff(e["richtig"][satz == s], null["richtig"][satz == s])) for s in saetze),
           "| wie Original {:+.1%} ± {:.1%}".format(*diff(e["wie_original"], null["wie_original"])),
           "| gleiche Token {:+.1f} ± {:.1f}".format(*diff(e["gleich"], null["gleich"])), flush=True)
-if a.nur is None and a.fragen is None:
-    np.savez_compressed("ergebnisse/schiedsrichter_dateien.npz" if a.dateien else "ergebnisse/schiedsrichter.npz", namen=np.array(list(roh)), bereiche=np.array(BEREICHE), satz=satz,
+if a.ziel or (a.nur is None and a.fragen is None):
+    np.savez_compressed(a.ziel or "ergebnisse/schiedsrichter_dateien.npz" if a.ziel or a.dateien else "ergebnisse/schiedsrichter.npz", namen=np.array(list(roh)), bereiche=np.array(BEREICHE), satz=satz,
                         **{k: np.stack([r[k] for r in roh.values()]).astype(np.float32) for k in null})

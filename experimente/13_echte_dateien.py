@@ -9,12 +9,11 @@ from pathlib import Path
 
 from gguf import GGUFReader
 
-d = json.loads(Path("ergebnisse/12_geraete.json").read_text())
-Path("modelle/geraete").mkdir(exist_ok=True)
-for auftrag in sys.argv[1:]:
-    schluessel, name = auftrag.split("=")
-    formate = {n: d["formate"][g] for n, g in zip(d["namen"], d["mischungen"][schluessel])}
+
+def baue(formate: dict, name: str) -> Path:
+    """formate: Tensorname -> Format."""
     ziel = Path(f"modelle/geraete/{name}.gguf")
+    ziel.parent.mkdir(exist_ok=True)
     # Reguläre Ausdrücke: Punkte schützen und am Anfang verankern, sonst trifft blk.1. auch blk.11.
     typen = [w for n, f in formate.items() for w in ("--tensor-type", f"^{n.replace('.', chr(92) + '.')}$={f.lower()}")]
     lauf = subprocess.run(["third_party/llama.cpp/build/bin/llama-quantize", "--imatrix", "modelle/unsloth/imatrix_unsloth.dat",
@@ -26,3 +25,11 @@ for auftrag in sys.argv[1:]:
     # K-Formate heißen im GGUF Q3_K, IQ-Formate wie bei uns
     falsch = [(n, f, ist[n]) for n, f in formate.items() if ist[n] != f]
     print(f"{name}: {ziel.stat().st_size / 1e6:.1f} MB, {len(falsch)} Tensoren im falschen Format {falsch[:3]}")
+    return ziel
+
+
+if __name__ == "__main__":
+    d = json.loads(Path("ergebnisse/12_geraete.json").read_text())
+    for auftrag in sys.argv[1:]:
+        schluessel, name = auftrag.split("=")
+        baue({n: d["formate"][g] for n, g in zip(d["namen"], d["mischungen"][schluessel])}, name)
