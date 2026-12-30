@@ -1,0 +1,50 @@
+  Generation 0: bester 0.7146, Median 0.7281, 40 Messungen
+  Generation 1: bester 0.7132, Median 0.7239, 78 Messungen
+  Generation 2: bester 0.7043, Median 0.7163, 116 Messungen
+  Generation 3: bester 0.7005, Median 0.7137, 154 Messungen
+  Generation 4: bester 0.6977, Median 0.7108, 192 Messungen
+  Generation 5: bester 0.6977, Median 0.7141, 230 Messungen
+  Generation 6: bester 0.6972, Median 0.7074, 268 Messungen
+  Generation 7: bester 0.6932, Median 0.7086, 306 Messungen
+  Generation 8: bester 0.6875, Median 0.7046, 344 Messungen
+  Generation 9: bester 0.6826, Median 0.7001, 382 Messungen
+  Generation 10: bester 0.6826, Median 0.6996, 400 Messungen
+exakt_3.0_s1_n400: 0.7271 -> 0.6826 (-6.1%), 31 Gene anders, {'mehr_freigegeben': 2}, 1.04 s pro Messung
+  Generation 0: bester 0.7223, Median 0.7335, 40 Messungen
+  Generation 1: bester 0.7177, Median 0.7297, 78 Messungen
+  Generation 2: bester 0.7164, Median 0.7281, 116 Messungen
+  Generation 3: bester 0.7072, Median 0.7287, 154 Messungen
+  Generation 4: bester 0.7072, Median 0.7278, 192 Messungen
+  Generation 5: bester 0.7072, Median 0.7241, 230 Messungen
+  Generation 6: bester 0.7053, Median 0.7247, 268 Messungen
+  Generation 7: bester 0.6856, Median 0.7247, 306 Messungen
+  Generation 8: bester 0.6856, Median 0.7257, 344 Messungen
+  Generation 9: bester 0.6856, Median 0.7219, 382 Messungen
+  Generation 10: bester 0.6753, Median 0.7019, 400 Messungen
+zufall_3.0_s1_n400: 0.7271 -> 0.6753 (-7.1%), 60 Gene anders, {}, 0.92 s pro Messung
+lokal_3.0_s1_n400: 0.7271 -> 0.6543 (-10.0%), 60 Gene anders, {}, 0.91 s pro Messung
+  Generation 0: bester 0.7217, Median 0.7290, 40 Messungen
+  Generation 1: bester 0.7143, Median 0.7241, 78 Messungen
+  Generation 2: bester 0.7044, Median 0.7224, 116 Messungen
+  Generation 3: bester 0.6958, Median 0.7188, 154 Messungen
+  Generation 4: bester 0.6958, Median 0.7133, 192 Messungen
+  Generation 5: bester 0.6902, Median 0.7127, 230 Messungen
+  Generation 6: bester 0.6853, Median 0.7077, 268 Messungen
+  Generation 7: bester 0.6779, Median 0.7071, 306 Messungen
+  Generation 8: bester 0.6779, Median 0.7023, 344 Messungen
+  Generation 9: bester 0.6779, Median 0.6962, 382 Messungen
+  Generation 10: bester 0.6779, Median 0.6964, 400 Messungen
+exakt_3.0_s2_n400: 0.7271 -> 0.6779 (-6.8%), 34 Gene anders, {'mehr_freigegeben': 1}, 0.99 s pro Messung
+  Generation 0: bester 0.7176, Median 0.7310, 40 Messungen
+  Generation 1: bester 0.7104, Median 0.7286, 78 Messungen
+  Generation 2: bester 0.7104, Median 0.7271, 116 Messungen
+  Generation 3: bester 0.7053, Median 0.7204, 154 Messungen
+  Generation 4: bester 0.7047, Median 0.7192, 192 Messungen
+  Generation 5: bester 0.7032, Median 0.7194, 230 Messungen
+  Generation 6: bester 0.7032, Median 0.7170, 268 Messungen
+  Generation 7: bester 0.7020, Median 0.7197, 306 Messungen
+  Generation 8: bester 0.6999, Median 0.7188, 344 Messungen
+  Generation 9: bester 0.6999, Median 0.7151, 382 Messungen
+  Generation 10: bester 0.6912, Median 0.7148, 400 Messungen
+zufall_3.0_s2_n400: 0.7271 -> 0.6912 (-4.9%), 62 Gene anders, {}, 0.91 s pro Messung
+lokal_3.0_s2_n400: 0.7271 -> 0.6636 (-8.7%), 69 Gene anders, {}, 0.88 s pro Messung

@@ -151,3 +151,88 @@ def suche(rng, miss, start, schaden, bank, budget, reparatur="exakt", messungen=
 
         volk = [volk[i] for i in ordnung[:eliten]] + [nachwuchs(eltern(), eltern()) for _ in range(population - eliten)]
         generation += 1
+
+
+def vielfalt(volk) -> float:
+    """Mittlere Zahl verschiedener Gene zwischen zwei Individuen."""
+    v = np.array(volk)
+    return float(np.mean([(v[i] != v[j]).sum() for i in range(len(v)) for j in range(i)])) if len(v) > 1 else 0.0
+
+
+def suche_hybrid(rng, miss, start, schaden, bank, budget, messungen=1200, population=20, kinder=20, feilen=2, schritte=10, melde=print):
+    """GA mit lokaler Suche (memetisch). Pro Generation:
+
+    1. Kinder: zur Hälfte gekreuzt, mutiert und zufällig repariert, zur Hälfte ein einzelner Tauschzug.
+    2. Die besten Kinder, die noch nicht zum Volk gehören, werden je einige Schritte lokal verbessert.
+    3. Aus Eltern und Kindern überleben die besten, Doppelte fallen weg.
+    Rückgabe wie suche(), dazu Kennzahlen je Generation.
+    """
+    karte, zaehler, bekannt, verlauf, chronik = Karte(bank.namen), Counter(), {}, [], []
+
+    class Ende(Exception):
+        pass
+
+    def s(x):
+        return tuple(int(g) for g in x)
+
+    def bewerte(x):
+        if s(x) not in bekannt:
+            if len(bekannt) >= messungen:
+                raise Ende
+            bekannt[s(x)] = miss(x)
+            verlauf.append(min(bekannt.values()))
+        return bekannt[s(x)]
+
+    def neu(erzeuge):
+        for _ in range(20):
+            x = erzeuge()
+            if s(x) not in bekannt:
+                break
+        return x
+
+    def feile(x):
+        for _ in range(schritte):
+            y = neu(lambda: b.tausche(rng, x, bank, budget))
+            besser = bewerte(y) < bewerte(x)
+            zaehler["feilen_treffer"] += besser
+            zaehler["feilen"] += 1
+            x = y if besser else x
+        return x
+
+    def eltern():
+        return volk[min(rng.integers(len(volk), size=2))]  # volk ist sortiert: Turnier zu zweit
+
+    def gekreuzt():
+        k = kreuze(rng, eltern(), eltern(), karte)
+        m = mutiere(rng, k, bank, karte)
+        return repariere_zufall(rng, m, schaden, bank, budget, fest=np.flatnonzero(m != k), zaehler=zaehler)
+
+    volk = [np.array(start)]
+    try:
+        bewerte(start)
+        for _ in range(population - 1):
+            volk.append(neu(lambda: b.tausche(rng, start, bank, budget, int(rng.integers(1, 6)))))
+            bewerte(volk[-1])
+        volk.sort(key=bewerte)
+        while True:
+            vorher = bewerte(volk[0])
+            nachwuchs = []
+            for i in range(kinder):
+                kreuzung = i % 2 == 0
+                x = neu(gekreuzt if kreuzung else lambda: b.tausche(rng, eltern(), bank, budget))
+                art = "kreuzung" if kreuzung else "tausch"
+                zaehler[art] += 1
+                zaehler[art + "_rekord"] += bewerte(x) < min(vorher, *map(bewerte, nachwuchs), np.inf)
+                nachwuchs.append(x)
+            werte = [bewerte(x) for x in nachwuchs]
+            nachwuchs += [feile(x) for x in sorted(nachwuchs, key=bewerte)[:feilen]]
+            volk = [np.array(x) for x in sorted({s(x) for x in volk + nachwuchs}, key=bekannt.get)[:population]]
+            stand = [bewerte(x) for x in volk]
+            chronik.append({"messungen": len(bekannt), "bester": stand[0], "median": float(np.median(stand)),
+                            "kinder_median": float(np.median(werte)), "kinder_streuung": float(np.std(werte)), "vielfalt": vielfalt(volk)})
+            c = chronik[-1]
+            melde(f"  Generation {len(chronik)}: bester {c['bester']:.4f}, Median {c['median']:.4f}, Kinder {c['kinder_median']:.4f} "
+                  f"± {c['kinder_streuung']:.4f}, Vielfalt {c['vielfalt']:.0f} Gene, {len(bekannt)} Messungen")
+    except Ende:
+        beste = min(bekannt, key=bekannt.get)
+        return np.array(beste), bekannt[beste], verlauf, zaehler, chronik

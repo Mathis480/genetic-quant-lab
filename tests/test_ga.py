@@ -70,3 +70,19 @@ def test_ga_findet_wechselwirkung(art):
     start = b.additives_optimum(s, bank, budget)
     x, fx, verlauf, _ = ga.suche(rng, miss, start, s, bank, budget, art, messungen=300, population=20, melde=lambda t: None)
     assert fx < miss(start) and np.isclose(fx, miss(x)) and bank.groesse(x) <= budget and len(verlauf) == 300
+
+
+def test_hybrid_verbessert_und_haelt_budget_und_messungen_ein():
+    rng, bank, s, budget = welt()
+    k, aufrufe = ga.Karte(bank.namen), []
+
+    def miss(x):
+        aufrufe.append(bank.groesse(x))
+        return b.summe(s, x) + 0.5 * np.abs(x[k.gen[2]] - x[k.gen[3]]).sum()
+
+    start = b.additives_optimum(s, bank, budget)
+    x, fx, verlauf, z, chronik = ga.suche_hybrid(rng, miss, start, s, bank, budget, messungen=300, population=10, kinder=10, melde=lambda t: None)
+    assert len(aufrufe) == len(verlauf) == 300 and max(aufrufe) <= budget
+    assert fx < verlauf[0] and np.isclose(fx, verlauf[-1]) and np.isclose(fx, miss(x))
+    bester = [c["bester"] for c in chronik]
+    assert len(chronik) >= 5 and bester == sorted(bester, reverse=True) and z["kreuzung"] > 0

@@ -18,7 +18,7 @@ from quantlabor.bank import ZEHN, Bank
 from quantlabor.messung import Messer
 
 p = argparse.ArgumentParser()
-p.add_argument("verfahren", nargs="+", choices=["zufall", "exakt", "lokal"])
+p.add_argument("verfahren", nargs="+", choices=["zufall", "exakt", "lokal", "hybrid"])
 p.add_argument("--bpw", type=float, default=3.0)
 p.add_argument("--messungen", type=int, default=400)
 p.add_argument("--seed", type=int, nargs="+", default=[1])
@@ -46,9 +46,11 @@ def lokal(rng):
 
 for seed in a.seed:
     for v in a.verfahren:
-        rng, t = np.random.default_rng(seed), time.time()
+        rng, t, chronik = np.random.default_rng(seed), time.time(), []
         if v == "lokal":
             x, fx, verlauf, zaehler = lokal(rng)
+        elif v == "hybrid":
+            x, fx, verlauf, zaehler, chronik = ga.suche_hybrid(rng, messer.kld, start, schaden, bank, ziel, a.messungen)
         else:
             x, fx, verlauf, zaehler = ga.suche(rng, messer.kld, start, schaden, bank, ziel, v, a.messungen)
         sek = time.time() - t
@@ -56,6 +58,6 @@ for seed in a.seed:
         Path(f"ergebnisse/ga/{name}.json").write_text(json.dumps(
             {"verfahren": v, "bpw": a.bpw, "seed": seed, "messungen": a.messungen, "start": f0, "ende": fx,
              "gene": "".join(map(str, x)), "geaendert": int((x != start).sum()), "verlauf": [round(w, 5) for w in verlauf],
-             "zaehler": dict(zaehler), "sekunden": round(sek)}))
+             "zaehler": {k: int(n) for k, n in zaehler.items()}, "chronik": chronik, "sekunden": round(sek)}))
         print(f"{name}: {f0:.4f} -> {fx:.4f} ({fx / f0 - 1:+.1%}), {(x != start).sum()} Gene anders, {dict(zaehler)}, "
               f"{sek / a.messungen:.2f} s pro Messung", flush=True)

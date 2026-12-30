@@ -38,7 +38,25 @@ exact optimum of the additive model, before any search. Mean KL divergence:
 
 ### Genetic algorithm
 
-Built and tested, comparison against local search in progress. Results follow.
+Three bits per weight, same start (the additive optimum), same number of measurements, two seeds each. Change in KL
+divergence against the start, ± is the standard error over 32 paired chunks of unseen text:
+
+| Search | Measurements | Search text | Unseen text |
+|---|---|---|---|
+| GA, random repair | 400 | -7.1 % / -4.9 % | -0.5 % ± 0.8 / -0.2 % ± 1.1 |
+| GA, exact repair | 400 | -6.1 % / -6.8 % | -1.2 % ± 0.9 / -1.2 % ± 1.0 |
+| Local search | 400 | -10.0 % / -8.7 % | -3.9 % ± 1.0 / -1.8 % ± 1.1 |
+| Hybrid (GA + local search) | 1200 | -11.8 % / -11.0 % | -4.9 % ± 0.9 / -1.6 % ± 0.8 |
+| Local search | 1200 | -15.7 % / -12.8 % | **-6.6 % ± 1.1** / -2.6 % ± 1.1 |
+
+- **Plain local search wins so far**, in both seeds and at every budget tested. Two seeds are few.
+- **Most of the gain is overfitting** to the 16 search chunks: 58 to 96 % of it is gone on unseen text.
+- The hybrid improves smoothly. It makes about 80 % of its progress in the first half and still creeps on after
+  29 generations. The population does not collapse (10 to 37 of 197 genes differ between individuals).
+- **A weak recurring pattern:** all four long runs give the `attn_k` tensors more bits (+0.29 to +0.50 steps on average,
+  random swaps without selection stay below +0.25). As a blanket rule, one step up for every `attn_k`, it gains nothing
+  (-0.1 % ± 0.7), so it depends on which layers are raised, or it is fitted to the shared search text.
+- llama.cpp at the same size is 19.7 % ± 2.3 worse than the additive optimum here. It measured on 3 chunks, we used 16.
 
 ### Do errors add up?
 
@@ -67,8 +85,9 @@ built for the CPU.
 | `02_vergleich.py` | Six formats against llama.cpp and ready-made quants on unseen text |
 | `03_lokale_suche.py` | What does plain swapping achieve? |
 | `04_gegen_unsloth.py` | The fair duel above |
-| `05_ga.py` | Genetic algorithm with two repair methods against local search |
+| `05_ga.py` | Genetic algorithm (two repair methods, hybrid) against local search |
 | `06_ga_endtest.py` | Its results on unseen text |
+| `07_muster.py` | Do the solutions share a pattern beyond chance? |
 
 ## Rules for fair comparisons
 
