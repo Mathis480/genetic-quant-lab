@@ -50,7 +50,8 @@ def lade_gguf(pfad) -> dict[str, tuple[str, torch.Tensor]]:
 class Bank:
     """namen[i] ist Gen i; bytes_[i, f] die Größe und gewicht(i, f) die Werte in formate[f]."""
 
-    def __init__(self, ordner="modelle/rein", formate=SECHS):
+    def __init__(self, ordner="modelle/rein", formate=SECHS, sortiert=True):
+        """sortiert=False erlaubt Formate in beliebiger Reihenfolge. Dann passen nur Verfahren, die nicht stufenweise tauschen."""
         self.formate, ordner = tuple(formate), Path(ordner)
         spalten = [self._spalte(ordner, f) for f in self.formate]
         kopf = spalten[0][0]
@@ -64,7 +65,7 @@ class Bank:
             raise ValueError("Formatlücke oberhalb der Untergrenze")
         self.sockel = max(k["sockel"] for k, _ in spalten)  # Normen, Metadaten, Ausrichtung
         self.anzahl = np.array([z[0].numel() for z in self._werte])
-        if any((np.diff(z[u:]) <= 0).any() for z, u in zip(self.bytes_, self.untergrenze)):
+        if sortiert and any((np.diff(z[u:]) <= 0).any() for z, u in zip(self.bytes_, self.untergrenze)):
             raise ValueError("Formate müssen nach Größe aufsteigend sortiert sein")
 
     @staticmethod
