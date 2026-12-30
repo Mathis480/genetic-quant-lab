@@ -58,6 +58,21 @@ divergence against the start, ± is the standard error over 32 paired chunks of 
   (-0.1 % ± 0.7), so it depends on which layers are raised, or it is fitted to the shared search text.
 - llama.cpp at the same size is 19.7 % ± 2.3 worse than the additive optimum here. It measured on 3 chunks, we used 16.
 
+### Mixed fitness on changing text (in progress)
+
+The fitness now combines mean KL, KL of the worst 5 % of positions and flips (the original gives a token at least 50 %, the
+quantized model picks another one), each relative to the start, per domain, plus half the worst domain. Every round uses
+different text and re-measures all survivors. Change on 64 chunks set aside for the final pick, first results:
+
+| Search | Seed 1 | Seed 2 |
+|---|---|---|
+| Local search | +7.3 % (worse) | +9.6 % (worse) |
+| Hybrid | -0.3 % | running |
+| Hybrid with lexicase selection | -1.9 % | running |
+
+These chunks come from the search pool, so this is not a test on unseen text yet. Local search on *fixed* text (table above)
+may still be the best method. `09_schiedsrichter.py` will decide on unseen text.
+
 ### Do errors add up?
 
 Mostly. Near the additive optimum, the rank correlation between predicted and measured KL is 0.92 at 4.5 bits per
@@ -77,6 +92,7 @@ built for the CPU.
     ./scripts/3_vergleichsmodelle.sh        # llama.cpp --target-size baselines
     ./scripts/4_unsloth_bausteine.sh        # ten formats with Unsloth's importance matrix, mixed texts
     ./scripts/5_llamacpp_gleiche_zutaten.sh # llama.cpp with the same ingredients
+    uv run python scripts/aufgaben_holen.py  # questions for the final comparison
     uv run pytest
 
 | Experiment | Question |
@@ -88,6 +104,8 @@ built for the CPU.
 | `05_ga.py` | Genetic algorithm (two repair methods, hybrid) against local search |
 | `06_ga_endtest.py` | Its results on unseen text |
 | `07_muster.py` | Do the solutions share a pattern beyond chance? |
+| `08_wechsel.py` | Mixed fitness on changing text: local search, hybrid, lexicase |
+| `09_schiedsrichter.py` | All solutions on unseen text, questions and free writing |
 
 ## Rules for fair comparisons
 

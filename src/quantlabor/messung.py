@@ -34,14 +34,17 @@ class Messer:
         self.x = None if bank is None else np.full(len(bank), -1)  # -1 = Original
         self.schicht = None if bank is None else np.array([int(n.split(".")[1]) if n[:4] == "blk." else 0 for n in bank.namen])
         self.messungen = 0
-        # Original einmal rechnen: Zustände vor jeder Schicht und Log-Wahrscheinlichkeiten
+        self._rechne_original()
+
+    @torch.inference_mode()
+    def _rechne_original(self):
+        """Original einmal rechnen: Zustände vor jeder Schicht und Log-Wahrscheinlichkeiten."""
         self.zustand, self.referenz = [], []
-        with torch.inference_mode():
-            for b in self.batches:
-                vor = []
-                h = self._rumpf(b, merken=vor)
-                self.zustand.append(vor)
-                self.referenz.append(torch.log_softmax(self.modell.lm_head(h), -1))
+        for b in self.batches:
+            vor = []
+            h = self._rumpf(b, merken=vor)
+            self.zustand.append(vor)
+            self.referenz.append(torch.log_softmax(self.modell.lm_head(h), -1))
 
     def _rumpf(self, b, ab=0, start=None, merken=None):
         """Zustände der gewerteten Positionen. Mit ab > 0 erst ab dieser Schicht rechnen."""
@@ -104,3 +107,47 @@ class Messer:
         """Die Fitness: Genvektor rein, mittlere KLD raus (kleiner ist besser)."""
         self.setze(x)
         return float(self.kld_pro_stueck(anzahl).mean())
+
+
+MASSE = ("KL", "KL schlechteste 5 %", "Kipppunkte", "Top-1 anders", "Totalvariation", "Hellinger")
+SUCHMASSE = 3  # so viele der MASSE steuern die Suche, der Rest dient nur dem Endtest
+SICHER = 0.5  # ab dieser Wahrscheinlichkeit gilt das Original als sicher
+
+
+class Mehrmesser(Messer):
+    """Mehrere Abstandsmaße je Textstück, auf frei wählbaren Stücken aus einem großen Vorrat.
+
+    Vom Original bleiben nur die letzten Zustände im Speicher, seine Wahrscheinlichkeiten entstehen
+    beim Messen neu. So passen Hunderte Stücke auf die Karte statt weniger Dutzend.
+    """
+
+    @torch.inference_mode()
+    def _rechne_original(self):
+        self.kopf = self.modell.lm_head.weight.detach().clone()
+        self.ende = torch.cat([self._rumpf(b) for b in self.batches])
+
+    @torch.inference_mode()
+    def masse(self, auswahl=None, alle=False) -> np.ndarray:
+        """Tabelle Stück x Maß für das gesetzte Modell: die drei Suchmaße oder alle MASSE.
+
+        Überall gilt: kleiner ist besser.
+        """
+        auswahl = np.arange(len(self.token)) if auswahl is None else np.asarray(auswahl)
+        aus = []
+        for a in range(0, len(auswahl), self.batch):
+            b = torch.as_tensor(auswahl[a:a + self.batch], device=self.token.device)
+            for z, h in zip(self._rumpf(b), self.ende[b]):
+                lp = torch.log_softmax(h @ self.kopf.T, -1)
+                lq = torch.log_softmax(self.modell.lm_head(z), -1)
+                p, q = lp.exp(), lq.exp()
+                kl = (p * (lp - lq)).sum(-1)
+                pmax, wahl = p.max(-1)
+                anders = q.argmax(-1) != wahl
+                werte = [kl.mean(), kl.topk(max(1, round(0.05 * len(kl)))).values.mean(),
+                         (anders & (pmax >= SICHER)).float().mean()]
+                if alle:
+                    werte += [anders.float().mean(), (p - q).abs().sum(-1).mean() / 2,
+                              (1 - ((lp + lq) / 2).exp().sum(-1)).clamp(min=0).sqrt().mean()]
+                aus.append(torch.stack(werte))
+        self.messungen += 1
+        return torch.stack(aus).double().cpu().numpy()
