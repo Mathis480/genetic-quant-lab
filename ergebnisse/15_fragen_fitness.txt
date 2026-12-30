@@ -1,0 +1,23 @@
+256 Fragen, mittlere Länge 69.0
+llama.cpp                    KL Text 0.854 | Fragen: KL 0.312, andere Antwort 29.7% | Endtest richtig 52.0%, wie Original 60.9% (5.9 s)
+ga/lokal_3.0_s1_n1200        KL Text 0.684 | Fragen: KL 0.454, andere Antwort 35.9% | Endtest richtig 48.6%, wie Original 55.8% (5.9 s)
+ga/lokal_3.0_s2_n1200        KL Text 0.703 | Fragen: KL 0.341, andere Antwort 32.8% | Endtest richtig 52.1%, wie Original 58.1% (5.9 s)
+ga/hybrid_3.0_s1_n1200       KL Text 0.698 | Fragen: KL 0.389, andere Antwort 29.7% | Endtest richtig 53.6%, wie Original 61.6% (5.9 s)
+ga/hybrid_3.0_s2_n1200       KL Text 0.709 | Fragen: KL 0.325, andere Antwort 28.9% | Endtest richtig 51.3%, wie Original 59.8% (5.9 s)
+wechsel/gestuft_3.0_s1       KL Text 0.702 | Fragen: KL 0.318, andere Antwort 30.1% | Endtest richtig 52.3%, wie Original 59.7% (5.9 s)
+wechsel/hybrid_3.0_s1        KL Text 0.716 | Fragen: KL 0.348, andere Antwort 32.8% | Endtest richtig 51.8%, wie Original 59.8% (5.9 s)
+wechsel/hybrid_3.0_s2        KL Text 0.715 | Fragen: KL 0.515, andere Antwort 35.9% | Endtest richtig 51.2%, wie Original 62.0% (5.9 s)
+wechsel/lexicase_3.0_s1      KL Text 0.710 | Fragen: KL 0.351, andere Antwort 29.3% | Endtest richtig 52.4%, wie Original 61.5% (5.9 s)
+wechsel/lexicase_3.0_s2      KL Text 0.708 | Fragen: KL 0.481, andere Antwort 31.6% | Endtest richtig 53.3%, wie Original 61.5% (5.9 s)
+wechsel/lokal_3.0_s1         KL Text 0.771 | Fragen: KL 0.517, andere Antwort 28.9% | Endtest richtig 51.8%, wie Original 59.9% (5.9 s)
+wechsel/lokal_3.0_s2         KL Text 0.788 | Fragen: KL 0.327, andere Antwort 34.8% | Endtest richtig 52.6%, wie Original 58.2% (5.9 s)
+ziel_3.0                     KL Text 0.871 | Fragen: KL 0.312, andere Antwort 29.7% | Endtest richtig 52.0%, wie Original 60.9% (5.9 s)
+groesse                      KL Text 0.714 | Fragen: KL 0.322, andere Antwort 31.6% | Endtest richtig 53.4%, wie Original 61.1% (5.9 s)
+cpu130                       KL Text 0.805 | Fragen: KL 0.482, andere Antwort 40.6% | Endtest richtig 42.2%, wie Original 46.4% (5.9 s)
+cpu150                       KL Text 0.846 | Fragen: KL 0.622, andere Antwort 48.8% | Endtest richtig 38.8%, wie Original 40.6% (5.9 s)
+cpu175                       KL Text 0.907 | Fragen: KL 0.686, andere Antwort 57.8% | Endtest richtig 34.3%, wie Original 35.1% (5.9 s)
+cpu130_altes_embedding       KL Text 1.007 | Fragen: KL 0.540, andere Antwort 46.5% | Endtest richtig 41.7%, wie Original 43.7% (5.9 s)
+groesse_neues_embedding      KL Text 0.527 | Fragen: KL 0.289, andere Antwort 28.9% | Endtest richtig 55.7%, wie Original 63.1% (5.9 s)
+KL Text            Rang mit richtig -0.59, mit wie Original -0.47
+KL Fragen          Rang mit richtig -0.66, mit wie Original -0.47
+andere Antwort     Rang mit richtig -0.64, mit wie Original -0.69

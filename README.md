@@ -93,6 +93,32 @@ a one-minute speed test (once per device). Real 230 MB files against llama.cpp's
   (Vulkan) both are equally fast. All mixes run at about the same speed on the RX 7800 XT.
 - Questions are asked in all four answer orders. Before that fix, 3-bit models mostly picked "A" and the scores were useless.
 
+### Answers break through interactions
+
+A second fitness counts how often a mix answers differently from the original, on 256 training questions that are not in
+the final test, each asked in all four answer orders. Usable mixes: 29 to 36 %. The broken fast ones and one test variant:
+41 to 58 %.
+
+Swapping one part at a time from the good 230 MB file to the fastest mix changes almost nothing (-4 to +7 points, ± 3).
+Swapping everything adds **26 points ± 5**. KL on text adds up over the same parts (+0.22 predicted, +0.25 measured).
+So an additive model with an exact solver is fine for KL, but it cannot see this failure.
+
+### Expert usage in a small MoE
+
+OLMoE-1B-7B (64 experts per layer, 8 per token), 96 chunks. Share of expert calls that hit the GPU if only part of the
+experts fits there. Layer-wise offloading gives a hit rate equal to that share:
+
+| Experts on the GPU | 25 % | 50 % | 75 % |
+|---|---|---|---|
+| Most used, mixed text | 40 % | 65 % | 86 % |
+| Most used, chosen on German for German | 59 % | 82 % | 95 % |
+| Most used, chosen on code for code | 72 % | 90 % | 98 % |
+| Chosen on the other domains, used for code | 19 % | 37 % | 56 % |
+| Most recently used (cache) | 59 % | 81 % | 94 % |
+
+Experts specialize by domain. A fixed choice helps only if it fits the actual use. These are hit rates, not speeds: a real
+cache also has to move experts over PCIe.
+
 ### Speed: smaller is not always faster
 
 Qwen3-0.6B with one format everywhere, Ryzen 5 7600X, 4 threads, `llama-bench`, measured next to a running GPU job:
@@ -147,6 +173,8 @@ built for the CPU.
 | `11_schaden_teil.py` | Damage table in parts, on several machines (checked: CUDA and ROCm agree within 0.8 %) |
 | `12_geraete.py` | Best mix for a size and a minimum speed, per device |
 | `13_echte_dateien.py`, `14_dateien_pruefen.py` | Build these mixes as GGUF and check them on unseen text |
+| `15_fragen_fitness.py`, `17_wo_bricht_es.py` | Does a question-based fitness spot broken mixes, and where do they break? |
+| `16_experten.py`, `16b_experten_auswertung.py` | How unevenly does a small MoE use its experts? |
 
 ## Rules for fair comparisons
 
