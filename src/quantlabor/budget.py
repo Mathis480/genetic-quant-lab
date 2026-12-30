@@ -18,7 +18,8 @@ def additives_optimum(schaden, bank, budget: int) -> np.ndarray:
     genau_eins = csr_matrix((np.ones(n * k), (np.repeat(np.arange(n), k), np.arange(n * k))))
     groesse = csr_matrix(bank.bytes_.ravel() / 1e6)
     frei = (budget - bank.sockel) / 1e6
-    erg = milp(schaden.ravel(), integrality=np.ones(n * k), bounds=Bounds(0, 1),
+    erlaubt = np.arange(k) >= bank.untergrenze[:, None]
+    erg = milp(schaden.ravel(), integrality=np.ones(n * k), bounds=Bounds(0, erlaubt.ravel().astype(float)),
                constraints=LinearConstraint(vstack([genau_eins, groesse]), np.r_[np.ones(n), 0], np.r_[np.ones(n), frei]))
     if erg.x is None:
         raise ValueError(f"Budget {budget} nicht erreichbar: {erg.message}")
@@ -31,7 +32,7 @@ def repariere(x, schaden, bank, budget: int, fest=()) -> np.ndarray:
     beweglich = np.setdiff1d(np.arange(len(x)), np.asarray(fest, dtype=int))
     by, k = bank.bytes_, schaden.shape[1]
     while bank.groesse(x) > budget:
-        c = beweglich[x[beweglich] > 0]
+        c = beweglich[x[beweglich] > bank.untergrenze[beweglich]]
         if not len(c):
             raise ValueError("Budget mit den festen Tensoren nicht erreichbar")
         preis = (schaden[c, x[c] - 1] - schaden[c, x[c]]) / (by[c, x[c]] - by[c, x[c] - 1])
@@ -49,9 +50,9 @@ def repariere(x, schaden, bank, budget: int, fest=()) -> np.ndarray:
 def zufall(rng, bank, budget: int) -> np.ndarray:
     """Zufällige Mischung knapp unter dem Budget, ohne jedes Vorwissen."""
     n, k = bank.bytes_.shape
-    x = rng.integers(0, k, n)
+    x = rng.integers(bank.untergrenze, k)
     while bank.groesse(x) > budget:
-        x[rng.choice(np.flatnonzero(x > 0))] -= 1
+        x[rng.choice(np.flatnonzero(x > bank.untergrenze))] -= 1
     while True:
         c = np.flatnonzero(x < k - 1)
         c = c[bank.bytes_[c, x[c] + 1] - bank.bytes_[c, x[c]] <= budget - bank.groesse(x)]
@@ -70,7 +71,7 @@ def tausche(rng, x, bank, budget: int, zuege: int = 1) -> np.ndarray:
             y = x.copy()
             y[hoch] += 1
             while bank.groesse(y) > budget:
-                c = np.flatnonzero((y > 0) & (np.arange(n) != hoch))
+                c = np.flatnonzero((y > bank.untergrenze) & (np.arange(n) != hoch))
                 if not len(c):
                     break
                 y[rng.choice(c)] -= 1

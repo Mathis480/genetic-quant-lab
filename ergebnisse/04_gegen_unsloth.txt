@@ -1,0 +1,5 @@
+UD-IQ2_M    268.7 MB  Unsloth 0.9684  wir 0.3408 (-64.8% ± 3.7%)  [wiki -66%, chat -62%, code -69%, deutsch -64%]  llama.cpp 0.3385 (wir +0.7% ± 1.8%)  Nachbau 0.9684
+UD-Q2_K_XL  301.7 MB  Unsloth 0.7228  wir 0.1834 (-74.6% ± 4.4%)  [wiki -72%, chat -70%, code -81%, deutsch -77%]  llama.cpp 0.1950 (wir -5.9% ± 3.5%)
+UD-Q3_K_XL  356.6 MB  Unsloth 0.1842  wir 0.0652 (-64.6% ± 3.8%)  [wiki -66%, chat -65%, code -73%, deutsch -60%]  llama.cpp 0.0701 (wir -6.9% ± 2.0%)
+Q4_K_M      396.7 MB  Unsloth 0.0641  wir 0.0338 (-47.3% ± 3.9%)  [wiki -43%, chat -51%, code -48%, deutsch -48%]  llama.cpp 0.0365 (wir -7.4% ± 1.9%)  Nachbau 0.0641
+UD-Q4_K_XL  405.4 MB  Unsloth 0.0535  wir 0.0290 (-45.8% ± 2.9%)  [wiki -44%, chat -47%, code -52%, deutsch -44%]  llama.cpp 0.0310 (wir -6.5% ± 1.8%)  Nachbau 0.0535

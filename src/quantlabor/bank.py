@@ -9,7 +9,9 @@ from gguf.quants import dequantize
 from safetensors import safe_open
 from safetensors.torch import save_file
 
-FORMATE = ("Q2_K", "Q3_K", "Q4_K", "Q5_K", "Q6_K", "Q8_0")
+# Gen g steht für FORMATE[g], aufsteigend nach Größe. Zehn Formate passen in eine Ziffer pro Gen.
+SECHS = ("Q2_K", "Q3_K", "Q4_K", "Q5_K", "Q6_K", "Q8_0")
+ZEHN = ("IQ2_XXS", "IQ2_XS", "IQ2_S", "IQ3_XXS", "IQ3_S", "IQ4_XS", "Q4_K", "Q5_K", "Q6_K", "Q8_0")
 
 _TEILE = {
     "attn_q": "self_attn.q_proj", "attn_k": "self_attn.k_proj", "attn_v": "self_attn.v_proj",
@@ -46,51 +48,46 @@ def lade_gguf(pfad) -> dict[str, tuple[str, torch.Tensor]]:
 
 
 class Bank:
-    """namen[i] ist Gen i; bytes_[i, f] die Größe und gewicht(i, f) die Werte in FORMATE[f]."""
+    """namen[i] ist Gen i; bytes_[i, f] die Größe und gewicht(i, f) die Werte in formate[f]."""
 
-    def __init__(self, ordner="modelle/rein"):
-        ordner = Path(ordner)
-        datei = ordner / "bank.safetensors"
-        stand = str([(ordner / f"{f}.gguf").stat().st_mtime_ns for f in FORMATE])
-        if not self._aktuell(datei, stand):
-            self._baue(ordner, datei, stand)
-        with safe_open(datei, "pt") as st:
-            kopf = json.loads(st.metadata()["kopf"])
-            self._werte = [[st.get_tensor(f"{n}|{f}") for f in FORMATE] for n in kopf["namen"]]
-        self.namen = kopf["namen"]
-        self.bytes_ = np.array(kopf["bytes"], dtype=np.int64)
-        self.sockel = kopf["sockel"]
+    def __init__(self, ordner="modelle/rein", formate=SECHS):
+        self.formate, ordner = tuple(formate), Path(ordner)
+        spalten = [self._spalte(ordner, f) for f in self.formate]
+        kopf = spalten[0][0]
+        self.namen = list(kopf["bytes"])
+        self.bytes_ = np.array([[k["bytes"][n] for k, _ in spalten] for n in self.namen], dtype=np.int64)
+        self._werte = [[w[n] for _, w in spalten] for n in self.namen]
+        # Kleinstes erlaubtes Gen je Tensor: das Embedding gibt es in IQ2_XXS und IQ2_XS nicht
+        erlaubt = np.array([[k["format"][n] == f for (k, _), f in zip(spalten, self.formate)] for n in self.namen])
+        self.untergrenze = erlaubt.argmax(1)
+        if any(not z[u:].all() for z, u in zip(erlaubt, self.untergrenze)):
+            raise ValueError("Formatlücke oberhalb der Untergrenze")
+        self.sockel = max(k["sockel"] for k, _ in spalten)  # Normen, Metadaten, Ausrichtung
         self.anzahl = np.array([z[0].numel() for z in self._werte])
+        if any((np.diff(z[u:]) <= 0).any() for z, u in zip(self.bytes_, self.untergrenze)):
+            raise ValueError("Formate müssen nach Größe aufsteigend sortiert sein")
 
     @staticmethod
-    def _aktuell(datei, stand) -> bool:
-        if not datei.exists():
-            return False
-        with safe_open(datei, "pt") as st:
-            return st.metadata().get("stand") == stand
-
-    @staticmethod
-    def _baue(ordner, datei, stand):
-        """GGUF lesen und zurückrechnen dauert fast eine Minute, deshalb einmal ablegen (rund 7 GB).
+    def _spalte(ordner, fmt):
+        """Ein Format laden. Zurückrechnen ist langsam, deshalb liegt das Ergebnis als float16 daneben.
 
         float16 halbiert den Platz; der Rundungsfehler liegt weit unter dem von Q8_0.
         """
-        tabellen = [{t.name: t for t in GGUFReader(str(ordner / f"{f}.gguf")).tensors} for f in FORMATE]
-        namen = [n for n, t in tabellen[0].items() if t.tensor_type.name == FORMATE[0]]
-        werte = {}
-        for n in namen:
-            for f, fmt in enumerate(FORMATE):
-                t = tabellen[f][n]
-                if t.tensor_type.name != fmt:
-                    raise ValueError(f"{n}: {t.tensor_type.name} statt {fmt}")
-                werte[f"{n}|{fmt}"] = torch.from_numpy(_werte(t).astype(np.float16))
-        groessen = [[int(tab[n].n_bytes) for tab in tabellen] for n in namen]
-        # Sockel = Rest der Datei: Normen, Metadaten, Ausrichtung
-        sockel = (ordner / f"{FORMATE[2]}.gguf").stat().st_size - sum(z[2] for z in groessen)
-        kopf = json.dumps({"namen": namen, "bytes": groessen, "sockel": sockel})
+        quelle, datei = ordner / f"{fmt}.gguf", ordner / f"{fmt}.safetensors"
+        stand = str(quelle.stat().st_mtime_ns)
+        if datei.exists():
+            with safe_open(datei, "pt") as st:
+                if st.metadata().get("stand") == stand:
+                    kopf = json.loads(st.metadata()["kopf"])
+                    return kopf, {n: st.get_tensor(n) for n in kopf["bytes"]}
+        tensoren = [t for t in GGUFReader(str(quelle)).tensors if t.tensor_type.name != "F32"]
+        werte = {t.name: torch.from_numpy(_werte(t).astype(np.float16)) for t in tensoren}
+        groessen = {t.name: int(t.n_bytes) for t in tensoren}
+        kopf = {"bytes": groessen, "format": {t.name: t.tensor_type.name for t in tensoren}, "sockel": quelle.stat().st_size - sum(groessen.values())}
         temp = datei.with_suffix(".tmp")
-        save_file(werte, temp, metadata={"stand": stand, "kopf": kopf})
+        save_file(werte, temp, metadata={"stand": stand, "kopf": json.dumps(kopf)})
         temp.replace(datei)
+        return kopf, werte
 
     def __len__(self):
         return len(self.namen)

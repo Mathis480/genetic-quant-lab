@@ -17,6 +17,8 @@ Braucht eine NVIDIA-Karte (rund 5 GB VRAM), `uv`, `gcc`, etwa 20 GB Platz.
     ./scripts/1_setup.sh               # Umgebung, llama.cpp, Modell, Texte
     ./scripts/2_vorbereiten.sh         # Importance Matrix, Modell in jedem Format (rund 10 min)
     ./scripts/3_vergleichsmodelle.sh   # llama.cpp --target-size als Messlatte
+    ./scripts/4_unsloth_bausteine.sh        # zehn Formate mit Unsloths Importance Matrix, gemischte Texte
+    ./scripts/5_llamacpp_gleiche_zutaten.sh # llama.cpp verteilt mit denselben Zutaten
     uv run pytest
 
 ## Eigene Suche schreiben
@@ -45,6 +47,7 @@ Die beste Lösung als Ziffernfolge nach `ergebnisse/loesungen/<name>.txt` schrei
 |---|---|
 | `01_additivitaet.py` | Sagt die Summe der Einzelschäden die gemessene KLD voraus? |
 | `02_vergleich.py` | Wie steht alles auf ungesehenem Text da, auch gegen fertige Quants? |
+| `04_gegen_unsloth.py` | Faires Duell: gleiche Bausteine und Größe, nur die Verteilung unterscheidet sich. |
 | `03_lokale_suche.py` | Was schafft einfaches Tauschen? Maßstab für jede GA bei gleich vielen Messungen. |
 
 ## Regeln für faire Vergleiche
@@ -61,6 +64,29 @@ Die beste Lösung als Ziffernfolge nach `ergebnisse/loesungen/<name>.txt` schrei
 - Q4_K auf 8 Textstücken: hier 0,0934. `llama-perplexity` mit denselben Gewichten als F32: 0,0935.
   Mit echtem Q4_K auf der CPU misst llama.cpp 0,1008, weil dort auch die Aktivierungen quantisiert werden.
 
+## Duell mit Unsloth (30.12.2026)
+
+Zehn Formate (`ZEHN` in `bank.py`), Importance Matrix von Unsloth, Endtext aus Wikipedia, Chat, Code und Deutsch
+(je 8 Stücke). „Wir“ ist das additive Optimum aus gemessenen Einzelschäden, noch ohne Suche. Mittlere KLD:
+
+| Größe wie | MB | Unsloth | llama.cpp `--target-size` | wir | wir zu llama.cpp |
+|---|---|---|---|---|---|
+| UD-IQ2_M | 268,7 | 0,9684 | 0,3385 | 0,3408 | +0,7 % ± 1,8 |
+| UD-Q2_K_XL | 301,7 | 0,7228 | 0,1950 | 0,1834 | -5,9 % ± 3,5 |
+| UD-Q3_K_XL | 356,6 | 0,1842 | 0,0701 | 0,0652 | -6,9 % ± 2,0 |
+| Q4_K_M | 396,7 | 0,0641 | 0,0365 | 0,0338 | -7,4 % ± 1,9 |
+| UD-Q4_K_XL | 405,4 | 0,0535 | 0,0310 | 0,0290 | -6,5 % ± 1,8 |
+
+- **Es liegt an der Verteilung:** Unsloths Rezepte aus unseren Bausteinen nachgebaut ergeben exakt deren Werte.
+- **Gegenprobe:** unsere 268,7-MB-Lösung als echte GGUF, gemessen mit `llama-perplexity` (4 Stücke):
+  Deutsch 0,518 gegen 1,415, Code 0,197 gegen 0,657.
+- **Wahrscheinlicher Grund:** Unsloth lässt das Embedding bei Q5_K oder Q6_K. Es enthält hier 26 % der Gewichte,
+  bei großen Modellen viel weniger. Der Abstand dürfte dort kleiner sein.
+- **Einschränkungen:** ein sehr kleines Modell. llama.cpp maß die Empfindlichkeit auf 3 Textstücken, wir auf 16.
+  KLD misst die Nähe zum Original, nicht die Qualität der Antworten.
+
+`anleitung/index.html` erklärt alles mit interaktiver Karte (neu bauen: `uv run python anleitung/daten_bauen.py`).
+
 ## Erste Ergebnisse (29.12.2026)
 
 **Schäden addieren sich weitgehend.** Nahe am additiven Optimum liegt die Rangkorrelation zwischen Vorhersage und
@@ -76,7 +102,7 @@ Messung bei 0,92 (4,5 Bit), 0,83 (3,5 Bit) und 0,77 (3,0 Bit). Je weniger Bits, 
 
 - **Überanpassung:** Auf dem Suchtext (8 Stücke) verbesserte sich die lokale Suche um 4,6 %, 5,5 % und 8,7 %.
   Nur bei 3,0 Bit überträgt sich das auf neuen Text.
-- **Formate:** llama.cpp gewinnt mit allen Formaten vor allem durch die IQ-Typen, die hier noch fehlen.
+- **Formate:** Mit allen Formaten ist llama.cpp besser und wählt bei 3,0 und 3,5 Bit fast nur IQ-Typen. Deshalb gibt es jetzt den Zehner-Satz.
 - **Einschränkungen:** ein Modell, ein Seed, nur englischer Wikipedia-Text. Die Importance Matrix stammt aus derselben
   Textsorte wie der Endtest. Das begünstigt unsere Varianten gegenüber den Quants von Unsloth.
 

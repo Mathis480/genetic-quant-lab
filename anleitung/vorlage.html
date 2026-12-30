@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bits klug verteilen</title>
+<meta name="claude:search" content="Interaktive Anleitung auf Deutsch zur Quantisierung kleiner Sprachmodelle: wie jeder Tensor eines Modells sein eigenes Zahlenformat bekommt. Leser verändern eine Karte mit 197 Feldern, sehen Dateigröße und vorhergesagten Schaden und vergleichen mit fertigen Rezepten. Weiße Seite mit Serifenschrift, blauer Farbskala und Diagrammen. Auch: Quantisierung erklärt, genetischer Algorithmus für Bit-Zuteilung.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f3);--mut:light-dark(#56626a,#a3b0b6);--line:light-dark(#d5dde1,#2c3a42);--pan:light-dark(#e9f0f3,#18252c);
+--wir:light-dark(#f47230,#e76624);--uns:light-dark(#00b894,#00a888);--lla:light-dark(#257de0,#338ced)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+section{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*{max-width:1160px;margin-inline:auto}
+section.pan{background:var(--pan)}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);margin-top:0;margin-bottom:12px}h2{font-size:clamp(25px,3.2vw,34px);margin-top:0;margin-bottom:12px}
+h3{font-size:16px;margin:0 0 6px}p{max-width:68ch;margin:0 0 14px}section>p{max-width:1160px}section>p>span{display:block;max-width:68ch}
+small,.mut{color:var(--mut);font-size:14px}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+#map{min-width:660px;display:grid;grid-template-columns:92px repeat(28,minmax(0,1fr));gap:2px;font-size:13px}
+#map button{height:30px;border:0;border-radius:3px;padding:0;font:600 13px Inter,sans-serif;cursor:pointer}
+#map button:hover,#map button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+#map button.sel{outline:3px solid var(--wir);outline-offset:1px}
+#map .l{align-self:center;color:var(--mut)}#map .n{text-align:center;color:var(--mut)}
+#emb{grid-column:2/-1}
+.key{display:flex;gap:2px;margin:14px 0}.key span{flex:1;text-align:center;font-size:13px;padding:5px 1px;border-radius:3px;line-height:1.25;overflow-wrap:anywhere}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.ctl button{min-height:44px;padding:0 14px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.ctl button:focus-visible,input:focus-visible{outline:3px solid var(--lla);outline-offset:2px}
+label{font-weight:600}input[type=range]{width:100%;height:44px;accent-color:var(--lla)}
+.fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:16px 0;padding-top:14px;border-top:1px solid var(--line)}
+.fig b{display:block;font:600 28px/1.15 "Source Serif 4",Georgia,serif}
+code{font-size:15px;overflow-wrap:anywhere}#gen{display:block;font-size:14px;line-height:1.5;word-break:break-all}#gen mark{background:var(--wir);color:#121212;border-radius:2px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:currentColor;font:13px Inter,sans-serif}
+.bar{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:center;margin:4px 0;font-size:14px}
+.bar i{display:inline-block;height:18px;border-radius:0 4px 4px 0;vertical-align:middle;margin-right:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px;padding:0;margin:20px auto;list-style:none}
+.steps li{background:var(--bg);padding:16px}.steps li.wir{box-shadow:inset 0 5px var(--wir)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
+</style></head><body>
+<section>
+<h1>Welcher Tensor bekommt wie viele Bits?</h1>
+<p>Qwen3-0.6B besteht aus 197 großen Zahlentabellen, den Tensoren. Jedes Feld hier ist einer davon. Die Ziffer sagt, wie grob er gespeichert wird: 0 ist winzig und ungenau, 9 groß und fast perfekt. Genau diese Karte ist unsere Lösung. Probier sie aus.</p>
+<label for="bud">Budget: <span id="budt"></span></label>
+<input type="range" id="bud" min="0" max="33" value="8">
+<div class="ctl" id="rez"></div>
+<div class="scroll"><div id="map"></div></div>
+<div class="key" id="key"></div>
+<div class="ctl"><button id="minus">Feld gröber</button><button id="plus">Feld feiner</button><button id="mut">Zufällig tauschen</button><button id="rep">Ins Budget reparieren</button></div>
+<div class="fig" aria-live="polite"><div><b id="mb"></b><span id="mbt"></span></div><div><b id="kl"></b>vorhergesagter Schaden</div><div><b id="sf"></b><span id="st"></span></div></div>
+<small>Der vorhergesagte Schaden ist die Summe der einzeln gemessenen Schäden, keine Messung der Mischung. Rezepte von Unsloth: Q2_K und Q3_K sind als das nächstliegende Format unseres Satzes dargestellt.</small>
+</section>
+
+<section class="pan">
+<h2>Quantisieren heißt: auf wenige Stufen runden</h2>
+<div class="two"><div>
+<p>Ein Gewicht braucht im Original 16 Bit. Mit 2 Bit bleiben nur 4 erlaubte Werte, mit 4 Bit schon 16. Jeder kleine Block von Gewichten bekommt dafür seine eigene Skala.</p>
+<p>Das Diagramm zeigt 32 echte Gewichte aus Schicht 14. Der Strich zeigt, wohin jedes gerundet wird. Je länger er ist, desto größer der Fehler.</p>
+<label for="bit">Bits pro Gewicht: <span id="bitt"></span></label><input type="range" id="bit" min="1" max="6" value="2">
+<small>Vereinfacht mit gleichmäßigen Stufen. Die echten Formate suchen die Skala geschickter, IQ-Formate nutzen zusätzlich feste Muster.</small>
+</div><div><svg id="rund" role="img" aria-label="32 Gewichte und ihre gerundeten Werte"></svg></div></div>
+</section>
+
+<section>
+<h2>Die Kodierung: 197 Ziffern, eine pro Tensor</h2>
+<div class="two"><div>
+<p>Lies die Karte oben Feld für Feld ab, und du hast das Erbgut eines Kandidaten. Orange markiert ist das Feld, das du oben ausgewählt hast.</p>
+<code id="gen"></code></div><div>
+<p><b>Mutation:</b> Ein Tensor geht eine Stufe hoch, zufällige andere gehen runter, bis die Größe wieder passt.</p>
+<p><b>Kreuzung:</b> Kind nimmt ganze Schichten von Vater oder Mutter, denn benachbarte Tensoren arbeiten zusammen. Das ist noch nicht gebaut, hier beginnt deine GA.</p>
+<p><b>Reparatur:</b> Ist die Datei zu groß, wird dort gespart, wo ein Byte am wenigsten schadet.</p>
+<p>Das Embedding oben ist ein einziges Gen, enthält aber 26&nbsp;% aller Gewichte. Es zu verändern verschiebt das ganze Budget.</p></div></div>
+</section>
+
+<section class="pan">
+<h2>So wird ein Kandidat bewertet</h2>
+<ol class="steps">
+<li class="wir"><h3>Vorschlagen</h3>Eine neue Ziffernfolge entsteht durch Mutation oder Kreuzung.</li>
+<li class="wir"><h3>Reparieren</h3>Sie wird auf die erlaubte Dateigröße gebracht.</li>
+<li><h3>Einsetzen</h3>Nur geänderte Tensoren werden im Modell ausgetauscht.</li>
+<li><h3>Laufen lassen</h3>Das ganze gemischte Modell liest einen festen Text.</li>
+<li><h3>Vergleichen</h3>Wie weit weichen seine Wort&shy;wahrschein&shy;lichkeiten vom Original ab?</li>
+<li class="wir"><h3>Auswählen</h3>Gute Kandidaten bleiben und liefern die nächsten Vorschläge.</li></ol>
+<p><span>Orange markiert ist, wo wir ansetzen. llama.cpp misst nur jeden Tensor einzeln und addiert. Die Suche misst dagegen das ganze gemischte Modell, Wechselwirkungen sind also enthalten. Eine Messung dauert rund eine halbe Sekunde.</span></p>
+<div class="two"><div><h3>Eine echte Textstelle</h3><p id="bsp"></p><p>Die KL-Divergenz fasst diese Verschiebung in eine Zahl: 0 heißt identisch mit dem Original. Unsere Fitness ist ihr Mittel über viele solcher Stellen.</p></div><div id="wort"></div></div>
+</section>
+
+<section>
+<h2 id="addh">Meist reicht Addieren, bei wenig Bits nicht mehr ganz</h2>
+<p><span>Jeder Punkt ist eine Mischung nahe am rechnerischen Optimum. Auf der Linie stimmt die Vorhersage exakt. Je knapper das Budget, desto mehr streuen die Punkte. Diese Abweichung ist der Spielraum für eine GA.</span></p>
+<div class="two" id="add" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))"></div>
+<small>Gemessen mit dem ersten Satz aus sechs Formaten auf Wikipedia-Text. ρ ist die Rangkorrelation: 1 heißt, die Vorhersage sortiert alle Kandidaten richtig.</small>
+</section>
+
+<section class="pan">
+<h2>Unsloth klar geschlagen, llama.cpp nur knapp</h2>
+<p><span>Gleiche Gewichte, gleiche Dateigröße, gleiche Importance Matrix (die von Unsloth). Getestet auf ungesehenem Text aus Wikipedia, Chat, Code und Deutsch. Kürzer ist besser. „Wir“ ist bisher nur das rechnerische Optimum, noch keine GA.</span></p>
+<div class="two" id="duell"></div>
+<details><summary>Alle Werte als Tabelle</summary><div class="scroll"><table id="tab"></table></div></details>
+</section>
+
+<section>
+<h2>Was davon ist neu, und was nicht?</h2>
+<div class="two"><div><h3>Schon bekannt</h3><p>Bits als Rucksackproblem zu verteilen und evolutionär danach zu suchen, gibt es in der Forschung und in Werkzeugen. Auch llama.cpp schlägt Unsloths Rezepte hier von allein. Der Sieg über Unsloth ist also ein guter Einstieg, aber keine Entdeckung.</p></div>
+<div><h3>Warum Unsloth hier so schwach aussieht</h3><p>Deren Rezepte lassen das Embedding bei Q5_K oder Q6_K. Bei diesem kleinen Modell steckt darin ein Viertel aller Gewichte, das Budget fehlt dann überall sonst. Bei großen Modellen ist der Anteil viel kleiner, der Abstand dürfte dort schrumpfen.</p></div>
+<div><h3>Unser Stand</h3><p>Wir messen jeden Tensor in jedem Format auf gemischtem Text, statt aus einer Messung hochzurechnen, und lösen die Verteilung exakt. Das bringt rund 7 % gegenüber llama.cpp bei den drei größeren Dateien. Bei 302 MB liegt der Vorsprung noch nahe am Messrauschen, bei 269 MB ist es Gleichstand. llama.cpp maß dabei allerdings auf weniger Text.</p></div>
+<div><h3>Wo deine GA gewinnen kann</h3><p>Unter etwa 3,5 Bit, wo Addieren ungenau wird. Die Messlatte sind die orangen Balken im Duell. Wichtigste Falle: Die erste einfache Suche wurde auf ihrem Suchtext besser, auf neuem Text meist nicht. Der Suchtext muss größer sein oder wechseln.</p></div>
+<div><h3>Was die Zahlen nicht zeigen</h3><p>Ein einziges, sehr kleines Modell. Und weniger KL-Divergenz heißt näher am Original, nicht automatisch bessere Antworten. Das müsste ein Aufgabentest zeigen.</p></div></div>
+</section>
+<script>
+{
+const D=/*DATEN*/null,$=i=>document.getElementById(i),F=D.formate,N=197,
+R=['#cce3fd','#b6d5f8','#9dc8f7','#84b9f3','#6aabf1','#519ced','#2370cd','#1b64be','#1757ac','#0e3d7e'],
+de=(v,n)=>v.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n}),
+A=[['attn_q','Attention Q'],['attn_k','Attention K'],['attn_v','Attention V'],['attn_output','Attention O'],['ffn_gate','FFN Gate'],['ffn_up','FFN Up'],['ffn_down','FFN Down']];
+let x,sel=D.namen.indexOf('blk.14.ffn_down.weight'),budget,quelle='opt';
+const size=v=>D.sockel+v.reduce((s,f,i)=>s+D.bytes[i][f],0),dam=v=>v.reduce((s,f,i)=>s+D.schaden[i][f],0);
+const wort=n=>{if(n.startsWith('token'))return'Embedding';const[,l,t]=n.split('.');return'Schicht '+l+', '+A.find(a=>a[0]===t)[1]};
+$('map').innerHTML=`<span class="l">Embedding</span><button id="emb" data-i="${D.namen.indexOf('token_embd.weight')}"></button>`+A.map(([k,t])=>`<span class="l">${t}</span>`+Array.from({length:28},(_,l)=>`<button data-i="${D.namen.indexOf(`blk.${l}.${k}.weight`)}"></button>`).join('')).join('')+'<span class="l">Schicht</span>'+Array.from({length:28},(_,l)=>`<span class="n">${l%3?'':l}</span>`).join('');
+$('key').innerHTML=F.map((f,i)=>`<span style="background:${R[i]};color:${i>5?'#fff':'#121212'}"><b>${i}</b><br>${f.replace('_','_<wbr>')}</span>`).join('');
+$('rez').innerHTML=[['opt','Rechnerisches Optimum'],['UD-IQ2_M','Unsloth IQ2_M'],['UD-Q2_K_XL','Unsloth Q2_K_XL'],['UD-Q4_K_XL','Unsloth Q4_K_XL']].map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('');
+const cells=[...$('map').querySelectorAll('button')];
+function draw(){
+ cells.forEach(b=>{const i=+b.dataset.i,f=x[i];b.textContent=f;b.style.background=R[f];b.style.color=f>5?'#fff':'#121212';b.classList.toggle('sel',i===sel);b.title=wort(D.namen[i])+': '+F[f]+', Einzelschaden '+D.schaden[i][f].toLocaleString('de-DE',{maximumSignificantDigits:2});b.setAttribute('aria-label',b.title)});
+ const g=size(x);$('mb').textContent=de(g/1e6,1)+' MB';$('mbt').textContent=g>budget?de((g-budget)/1e6,1)+' MB über dem Budget':'im Budget von '+de(budget/1e6,1)+' MB';
+ $('kl').textContent=de(dam(x),3);$('sf').textContent=F[x[sel]];$('st').textContent=wort(D.namen[sel]);
+ $('gen').innerHTML=x.map((c,i)=>i===sel?`<mark>${c}</mark>`:c).join('');
+ $('rez').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===quelle));
+ $('minus').disabled=x[sel]<=D.unten[sel];$('plus').disabled=x[sel]>=9;
+}
+function setB(){const i=+$('bud').value;$('budt').textContent=de(D.stufen[i],1)+' Bit pro Gewicht';budget=D.sockel+Math.floor(D.stufen[i]*D.anzahl.reduce((a,b)=>a+b)/8);x=[...D.optima[i]].map(Number);quelle='opt';draw()}
+$('bud').addEventListener('input',setB);
+$('rez').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;if(k==='opt')return setB();x=[...D.rezepte[k]].map(Number);quelle=k;draw()});
+$('map').addEventListener('click',e=>{if(e.target.dataset.i){sel=+e.target.dataset.i;draw()}});
+const step=d=>()=>{x[sel]+=d;quelle='';draw()};$('minus').addEventListener('click',step(-1));$('plus').addEventListener('click',step(1));
+function fill(v){for(;;){let b=-1,q=-1;const g=size(v);v.forEach((f,i)=>{if(f>8)return;const m=D.bytes[i][f+1]-D.bytes[i][f];if(g+m>budget)return;const w=(D.schaden[i][f]-D.schaden[i][f+1])/m;if(b<0||w>q){q=w;b=i}});if(b<0)return v;v[b]++}}
+$('rep').addEventListener('click',()=>{for(let g=size(x);g>budget;g=size(x)){let b=-1,q=1e9;x.forEach((f,i)=>{if(f<=D.unten[i])return;const w=(D.schaden[i][f-1]-D.schaden[i][f])/(D.bytes[i][f]-D.bytes[i][f-1]);if(w<q){q=w;b=i}});if(b<0)break;x[b]--}fill(x);quelle='';draw()});
+$('mut').addEventListener('click',()=>{for(let k=0;k<50;k++){const y=[...x],h=Math.floor(Math.random()*N);if(y[h]>8)continue;y[h]++;const ziel=Math.max(budget,size(x));let ok=true;while(size(y)>ziel){const c=y.flatMap((f,i)=>i!==h&&f>D.unten[i]?[i]:[]);if(!c.length){ok=false;break}y[c[Math.floor(Math.random()*c.length)]]--}if(ok){x=y;sel=h;break}}quelle='';draw()});
+setB();
+
+function runde(){const s=$('rund'),W=s.clientWidth||400,H=290,w=D.gewichte,b=+$('bit').value,lo=Math.min(...w),hi=Math.max(...w),n=2**b-1,Y=v=>H-14-(v-lo)/(hi-lo)*(H-28),X=i=>8+i*(W-16)/31;
+ $('bitt').textContent=b+' ('+(n+1)+' Stufen)';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ s.innerHTML=(n<32?Array.from({length:n+1},(_,k)=>{const y=Y(lo+k*(hi-lo)/n);return`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--mut)" stroke-opacity=".45"/>`}).join(''):'')+w.map((v,i)=>{const q=lo+Math.round((v-lo)/(hi-lo)*n)*(hi-lo)/n;return`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(v)}" y2="${Y(q)}" stroke="var(--wir)" stroke-width="3"/><circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="var(--lla)"><title>${de(v,4)} wird ${de(q,4)}</title></circle>`}).join('')}
+$('bit').addEventListener('input',runde);const ro=new ResizeObserver(runde);ro.observe($('rund'));runde();
+
+const B=D.beispiel,sp=document.createElement('q');sp.textContent=B.text.trim()+' …';$('bsp').append('Welches Wortstück kommt als Nächstes? ',sp);
+const zeig=s=>s.replace(/^ /,'␣').replace(/\n/g,'↵');
+B.worte.forEach((w,j)=>{const d=document.createElement('div');d.style.marginBottom='12px';const h=document.createElement('code');h.textContent=zeig(w);d.append(h);
+ [['Original',B.p,'var(--mut)'],['4,5 Bit',B.q4,'var(--lla)'],['2,5 Bit',B.q2,'var(--wir)']].forEach(([t,v,c])=>{const r=document.createElement('div');r.className='bar';r.innerHTML=`<span>${t}</span><span><i style="width:${v[j]*75}%;background:${c}"></i>${de(v[j]*100,v[j]<.01?1:0)} %</span>`;d.append(r)});$('wort').append(d)});
+const k=document.createElement('small');k.textContent=`KL-Divergenz an dieser Stelle: ${de(B.kl4,3)} bei 4,5 Bit, ${de(B.kl2,2)} bei 2,5 Bit. Gezeigt sind die fünf wahrscheinlichsten Fortsetzungen des Originals.`;$('wort').append(k);
+
+const rang=v=>{const o=v.map((a,i)=>[a,i]).sort((a,b)=>a[0]-b[0]),r=[];o.forEach(([,i],j)=>r[i]=j);return r},
+rho=p=>{const a=rang(p.map(q=>q[2])),b=rang(p.map(q=>q[3])),n=a.length;return 1-6*a.reduce((s,v,i)=>s+(v-b[i])**2,0)/(n*(n*n-1))};
+$('add').innerHTML=[4.5,3.5,3].map(w=>{const p=D.punkte.filter(q=>q[0]===w&&q[1]==='n'),al=p.flatMap(q=>[q[2],q[3]]),lo=Math.min(...al)*.95,hi=Math.max(...al)*1.03,S=v=>40+(v-lo)/(hi-lo)*250,T=v=>250-(v-lo)/(hi-lo)*240,m=(lo+hi)/2;
+ return`<div><h3>${de(w,1)} Bit, ρ = ${de(rho(p),2)}</h3><svg viewBox="0 0 300 290" role="img" aria-label="Vorhersage gegen Messung bei ${de(w,1)} Bit"><path d="M40 10V250H290" fill="none" stroke="var(--line)"/><line x1="40" y1="250" x2="290" y2="10" stroke="var(--mut)" stroke-width="1.5"/>${p.map(q=>`<circle cx="${S(q[2])}" cy="${T(q[3])}" r="4.5" fill="var(--lla)" stroke="var(--bg)"><title>vorhergesagt ${de(q[2],3)}, gemessen ${de(q[3],3)}</title></circle>`).join('')}<text x="40" y="267">${de(lo,2)}</text><text x="290" y="267" text-anchor="end">${de(hi,2)}</text><text x="165" y="284" text-anchor="middle">vorhergesagter Schaden</text><text x="34" y="250" text-anchor="end">${de(lo,2)}</text><text x="34" y="18" text-anchor="end">${de(hi,2)}</text><text x="46" y="20">gemessen</text></svg></div>`}).join('');
+
+$('duell').innerHTML=D.duelle.map(d=>{const mx=Math.max(d.unsloth,d.wir,d.llama);return`<div><h3>${de(d.bytes_unsloth/1e6,0)} MB (Unsloth ${d.name.replace('UD-','')})</h3>`+[['Unsloth',d.unsloth,'--uns'],['llama.cpp',d.llama,'--lla'],['wir',d.wir,'--wir']].map(([t,v,c])=>`<div class="bar" title="${t}: KL ${de(v,4)}"><span>${t}</span><span><i style="width:${v/mx*72}%;background:var(${c})"></i>${de(v,3)}</span></div>`).join('')+'</div>'}).join('');
+const pz=v=>(v>0?'+':'−')+de(Math.abs(v)*100,0)+' %';
+$('tab').innerHTML='<thead><tr><th>Größe wie</th><th>MB</th><th>Unsloth</th><th>llama.cpp</th><th>wir</th><th>wir zu Unsloth</th><th>Wiki</th><th>Chat</th><th>Code</th><th>Deutsch</th></tr></thead><tbody>'+D.duelle.map(d=>`<tr><td>${d.name}</td><td>${de(d.bytes_unsloth/1e6,1)}</td><td>${de(d.unsloth,4)}</td><td>${de(d.llama,4)}</td><td>${de(d.wir,4)}</td><td>${pz(d.wir/d.unsloth-1)} ± ${de(d.se_diff/d.unsloth*100,1)}</td>${d.wir_bereich.map((v,i)=>`<td>${pz(v/d.unsloth_bereich[i]-1)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+}
+</script></body></html>

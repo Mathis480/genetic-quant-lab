@@ -8,8 +8,9 @@ from quantlabor import budget as b
 class MiniBank:
     sockel = 100
 
-    def __init__(self, bytes_):
+    def __init__(self, bytes_, untergrenze=0):
         self.bytes_ = bytes_
+        self.untergrenze = np.zeros(len(bytes_), int) + untergrenze
 
     def groesse(self, x):
         return self.sockel + int(self.bytes_[np.arange(len(x)), x].sum())
@@ -54,3 +55,12 @@ def test_tausch_wenn_ein_tensor_nicht_ausgleichbar_ist():
         y = b.tausche(np.random.default_rng(seed), x, bank, bank.groesse(x))
         assert y[0] == 0 and bank.groesse(y) <= bank.groesse(x)
         assert not np.array_equal(x, y)
+
+
+def test_untergrenze_gilt_ueberall():
+    for seed in range(20):
+        rng, bank, s, budget = beispiel(seed)
+        bank.untergrenze = np.array([1, 0, 0, 0, 0])
+        z = b.zufall(rng, bank, budget)
+        for x in (z, b.tausche(rng, z, bank, budget, 5), b.repariere(np.full(5, 3), s, bank, budget), b.additives_optimum(s, bank, budget)):
+            assert x[0] >= 1 and bank.groesse(x) <= budget
