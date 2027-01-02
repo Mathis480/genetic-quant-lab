@@ -1,0 +1,25 @@
+bereit nach 131 s, 2236 Fragen; llama.cpp: andere Antwort 30.5%
+Generation 1: bester 1.911, Eltern im Mittel 2.317 (llama.cpp 1.500), 6 neu, 88 s
+Generation 2: bester 1.605, Eltern im Mittel 1.938 (llama.cpp 1.500), 4 neu, 105 s
+Generation 3: bester 1.731, Eltern im Mittel 1.875 (llama.cpp 1.500), 2 neu, 106 s
+Generation 4: bester 1.787, Eltern im Mittel 1.971 (llama.cpp 1.500), 3 neu, 109 s
+Generation 5: bester 1.675, Eltern im Mittel 1.758 (llama.cpp 1.500), 2 neu, 106 s
+Generation 6: bester 1.538, Eltern im Mittel 1.674 (llama.cpp 1.500), 3 neu, 103 s
+Generation 7: bester 1.568, Eltern im Mittel 1.688 (llama.cpp 1.500), 2 neu, 105 s
+Generation 8: bester 1.513, Eltern im Mittel 1.625 (llama.cpp 1.500), 3 neu, 100 s
+Generation 9: bester 1.486, Eltern im Mittel 1.586 (llama.cpp 1.500), 2 neu, 109 s
+Generation 10: bester 1.667, Eltern im Mittel 1.723 (llama.cpp 1.500), 2 neu, 102 s
+Generation 11: bester 1.437, Eltern im Mittel 1.502 (llama.cpp 1.500), 2 neu, 107 s
+Generation 12: bester 1.554, Eltern im Mittel 1.658 (llama.cpp 1.500), 3 neu, 105 s
+Generation 13: bester 1.702, Eltern im Mittel 1.796 (llama.cpp 1.500), 2 neu, 104 s
+Generation 14: bester 1.442, Eltern im Mittel 1.533 (llama.cpp 1.500), 2 neu, 105 s
+Generation 15: bester 1.624, Eltern im Mittel 1.657 (llama.cpp 1.500), 2 neu, 102 s
+Generation 16: bester 1.587, Eltern im Mittel 1.628 (llama.cpp 1.500), 2 neu, 103 s
+ohne Suche  Prüffitness 2.234 | KL Text 0.824 (llama.cpp 0.815) | andere Antwort 47.4% (+16.8% ± 2.4% gegen llama.cpp) | 1.35x | 229.7 MB
+Suche 1     Prüffitness 1.501 | KL Text 0.788 (llama.cpp 0.815) | andere Antwort 30.2% (-0.4% ± 2.2% gegen llama.cpp) | 1.35x | 229.7 MB
+Suche 2     Prüffitness 1.630 | KL Text 0.781 (llama.cpp 0.815) | andere Antwort 34.2% (+3.7% ± 2.1% gegen llama.cpp) | 1.35x | 229.7 MB
+Suche 3     Prüffitness 1.498 | KL Text 0.777 (llama.cpp 0.815) | andere Antwort 29.2% (-1.4% ± 2.1% gegen llama.cpp) | 1.35x | 229.7 MB
+Suche 4     Prüffitness 1.558 | KL Text 0.782 (llama.cpp 0.815) | andere Antwort 31.8% (+1.2% ± 2.1% gegen llama.cpp) | 1.35x | 229.7 MB
+Suche 5     Prüffitness 1.476 | KL Text 0.776 (llama.cpp 0.815) | andere Antwort 29.1% (-1.5% ± 2.1% gegen llama.cpp) | 1.35x | 229.7 MB
+Suche 6     Prüffitness 1.512 | KL Text 0.790 (llama.cpp 0.815) | andere Antwort 31.1% (+0.5% ± 2.1% gegen llama.cpp) | 1.35x | 229.7 MB
+fertig nach 32 min

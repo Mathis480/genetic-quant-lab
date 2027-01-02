@@ -103,6 +103,26 @@ Swapping one part at a time from the good 230 MB file to the fastest mix changes
 Swapping everything adds **26 points ± 5**. KL on text adds up over the same parts (+0.22 predicted, +0.25 measured).
 So an additive model with an exact solver is fine for KL, but it cannot see this failure.
 
+### Last test of the search: same answers, 1.3x generation, slower reading
+
+Criteria were committed before the runs (`22_letzter_test.py`): one candidate from two seeds, no larger than llama.cpp's
+229.7 MB file, at least 1.3x as fast, and at most 2 points fewer correct answers on all 1900 questions, without a
+statistically clear deficit. The search evolves weights per layer, tensor type and format. An exact solver turns them into a
+valid mix, and real answers are part of the fitness.
+
+| Mix, all 229.7 MB | Generation | Reading prompts | Correct answers | KL, unseen text |
+|---|---|---|---|---|
+| llama.cpp `--target-size` | 103 tokens/s | 1124 tokens/s | 51.8 % | reference |
+| Exact solver, no search | 1.304x | 0.78x | **40.8 % (-10.9 ± 1.4)** | +1.5 % ± 0.9 |
+| **Search** | **1.297x** | **0.785x** | **52.4 % (+0.6 ± 1.3)** | -4.9 % ± 0.7 |
+
+Ryzen 5 7600X, 4 threads, three alternating rounds of five repetitions.
+
+- **Formally failed:** 1.297x is just below the required 1.3x. We did not measure again until it fit.
+- **The search does repair the answers.** With the same size and speed, it recovers the 11 points that the additive model loses.
+- **Reading prompts is 21 % slower.** The criteria did not cover this. With long prompts and short answers the mix is slower overall.
+- One small model, one processor. As agreed beforehand, this closes the work on bit allocation.
+
 ### Expert usage in a small MoE
 
 OLMoE-1B-7B (64 experts per layer, 8 per token), 96 chunks. Share of expert calls that hit the GPU if only part of the
@@ -228,6 +248,7 @@ built for the CPU.
 | `13_echte_dateien.py`, `14_dateien_pruefen.py` | Build these mixes as GGUF and check them on unseen text |
 | `15_fragen_fitness.py`, `17_wo_bricht_es.py` | Does a question-based fitness spot broken mixes, and where do they break? |
 | `16_experten.py`, `16b_experten_auswertung.py` | How unevenly does a small MoE use its experts? |
+| `22_letzter_test.py`, `23_kandidat.py` | Last test: as good as llama.cpp at the same size, but 1.3x as fast? |
 
 ## Rules for fair comparisons
 
